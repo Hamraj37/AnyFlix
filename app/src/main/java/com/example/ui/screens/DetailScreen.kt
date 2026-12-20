@@ -173,6 +173,42 @@ fun DetailScreen(viewModel: MovieViewModel) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                     }
 
+                    // Centered Play Button on Cover Image
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        IconButton(
+                            onClick = {
+                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
+                                    viewModel.showSupportDialog = true
+                                } else {
+                                    if (!subject.isTvShow) {
+                                        viewModel.selectMovieDirect()
+                                    } else {
+                                        val firstEp = viewModel.episodesList.firstOrNull()
+                                        if (firstEp != null) {
+                                            viewModel.selectEpisode(firstEp)
+                                        } else if (viewModel.seasonsList.isNotEmpty()) {
+                                            viewModel.loadEpisodesForSeason(viewModel.seasonsList.first())
+                                        }
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .size(64.dp)
+                                .background(CinematicRed.copy(alpha = 0.9f), CircleShape)
+                                .testTag("detail_cover_play_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.PlayArrow,
+                                contentDescription = "Play",
+                                tint = Color.White,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
+                    }
+
 
                 }
             }
@@ -192,36 +228,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             color = TextPrimary,
                             modifier = Modifier.weight(1f)
                         )
-                        IconButton(
-                            onClick = {
-                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
-                                    viewModel.showSupportDialog = true
-                                } else {
-                                    if (!subject.isTvShow) {
-                                        viewModel.selectMovieDirect()
-                                    } else {
-                                        val firstEp = viewModel.episodesList.firstOrNull()
-                                        if (firstEp != null) {
-                                            viewModel.selectEpisode(firstEp)
-                                        } else if (viewModel.seasonsList.isNotEmpty()) {
-                                            viewModel.loadEpisodesForSeason(viewModel.seasonsList.first())
-                                        }
-                                    }
-                                }
-                            },
-                            modifier = Modifier
-                                .size(38.dp)
-                                .background(CinematicRed, RoundedCornerShape(19.dp))
-                                .testTag("detail_title_play_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Play",
-                                tint = Color.White,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(4.dp))
+
                         if (!subject.isTvShow) {
                             IconButton(onClick = {
                                 if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
