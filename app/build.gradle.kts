@@ -22,20 +22,36 @@ android {
     versionName = "4.10"
   }
 
-  val keystorePropertiesFile = rootProject.file("key.properties")
+  val keystorePropertiesFile = rootProject.file("local.properties")
   val keystoreProperties = Properties()
   if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    val base64Keystore = keystoreProperties.getProperty("KEYSTORE_BASE64")
+    if (!base64Keystore.isNullOrBlank()) {
+      val jksFile = file("release-key.jks")
+      try {
+        val decoderMethod = Class.forName("java.util.Base64").getMethod("getDecoder")
+        val decoder = decoderMethod.invoke(null)
+        val decodeMethod = decoder.javaClass.getMethod("decode", String::class.java)
+        val decodedBytes = decodeMethod.invoke(decoder, base64Keystore.trim()) as ByteArray
+        jksFile.writeBytes(decodedBytes)
+      } catch (e: Exception) {
+        println("Failed to decode KEYSTORE_BASE64: ${e.message}")
+      }
+    }
   }
 
   signingConfigs {
     create("release") {
+      val storePasswordVal = keystoreProperties.getProperty("KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("storePassword") ?: "android"
+      val keyAliasVal = keystoreProperties.getProperty("KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias") ?: "androiddebugkey"
+      val keyPasswordVal = keystoreProperties.getProperty("KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword") ?: "android"
       val keyStorePath = keystoreProperties.getProperty("storeFile") ?: "release-key.jks"
       val resolvedFile = File(keyStorePath)
       storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
-      storePassword = keystoreProperties.getProperty("storePassword")
-      keyAlias = keystoreProperties.getProperty("keyAlias")
-      keyPassword = keystoreProperties.getProperty("keyPassword")
+      storePassword = storePasswordVal
+      keyAlias = keyAliasVal
+      keyPassword = keyPasswordVal
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
