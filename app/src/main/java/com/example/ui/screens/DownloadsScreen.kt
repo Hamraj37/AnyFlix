@@ -144,8 +144,8 @@ fun downloadVideo(
             } else ""
         }
         val storageMode = com.example.data.preferences.PreferencesManager(context).downloadStorageMode
-        val anyFilmDir = com.example.download.DownloadStorageAccess.directory(context, storageMode)
-        val showDir = java.io.File(anyFilmDir, safeShowPrefix)
+        val anyFlixDir = com.example.download.DownloadStorageAccess.directory(context, storageMode)
+        val showDir = java.io.File(anyFlixDir, safeShowPrefix)
         if (!showDir.exists()) showDir.mkdirs()
         val epDir = java.io.File(showDir, safeTitle)
         if (!epDir.exists()) epDir.mkdirs()
@@ -219,7 +219,7 @@ fun downloadVideo(
                     val job = launch {
                         try {
                             val ext = if (sub.url.contains(".vtt", ignoreCase = true) || sub.format.equals("vtt", ignoreCase = true)) "vtt" else "srt"
-                            val displayLang = mapLanguageCodeToName(sub.language.trim().ifBlank { "Unknown" })
+                            val displayLang = sub.language.trim().ifBlank { "Unknown" }
                             val safeLang = displayLang.replace(Regex("[/\\\\:*?\"<>|]"), " ").replace(Regex("\\s+"), " ").trim().ifBlank { "Track" }
 
                             var finalLangLabel = displayLang
@@ -301,24 +301,24 @@ fun downloadVideo(
             android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES)
         } catch (_: Throwable) { null }
         val usingPublicDir = publicBase != null &&
-            anyFilmDir.absolutePath == java.io.File(publicBase, com.example.download.DownloadStorageAccess.APP_FOLDER).absolutePath &&
+            anyFlixDir.absolutePath == java.io.File(publicBase, com.example.download.DownloadStorageAccess.APP_FOLDER).absolutePath &&
             com.example.download.DownloadStorageAccess.hasPublicStorageAccess()
         val appExtMovies = try {
             context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)
         } catch (_: Throwable) { null }
         val usingAppExternalDir = appExtMovies != null &&
-            anyFilmDir.absolutePath == java.io.File(appExtMovies, com.example.download.DownloadStorageAccess.APP_FOLDER).absolutePath
-        if (sdRoot != null && anyFilmDir.absolutePath.startsWith(sdRoot.absolutePath)) {
-            val destFile = java.io.File(java.io.File(anyFilmDir, "$safeShowPrefix/$safeTitle"), fileName)
+            anyFlixDir.absolutePath == java.io.File(appExtMovies, com.example.download.DownloadStorageAccess.APP_FOLDER).absolutePath
+        if (sdRoot != null && anyFlixDir.absolutePath.startsWith(sdRoot.absolutePath)) {
+            val destFile = java.io.File(java.io.File(anyFlixDir, "$safeShowPrefix/$safeTitle"), fileName)
             destFile.parentFile?.mkdirs()
             request.setDestinationUri(android.net.Uri.fromFile(destFile))
         } else if (usingPublicDir) {
-            request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_MOVIES, "AnyFilm/$safeShowPrefix/$safeTitle/$fileName")
+            request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_MOVIES, "AnyFlix/$safeShowPrefix/$safeTitle/$fileName")
         } else if (usingAppExternalDir) {
             request.setDestinationInExternalFilesDir(
                 context,
                 android.os.Environment.DIRECTORY_MOVIES,
-                "AnyFilm/$safeShowPrefix/$safeTitle/$fileName"
+                "AnyFlix/$safeShowPrefix/$safeTitle/$fileName"
             )
         } else {
             val destFile = java.io.File(epDir, fileName)
@@ -747,11 +747,11 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                 }
 
                 val candidateDirs = buildList {
-                    add(java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES), "AnyFilm"))
+                    add(java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES), "AnyFlix"))
                     context.getExternalFilesDirs(android.os.Environment.DIRECTORY_MOVIES)?.forEach { extDir ->
-                        if (extDir != null) add(java.io.File(extDir, "AnyFilm"))
+                        if (extDir != null) add(java.io.File(extDir, "AnyFlix"))
                     }
-                    add(java.io.File(context.filesDir, "AnyFilm"))
+                    add(java.io.File(context.filesDir, "AnyFlix"))
                     add(java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES), "Genga World"))
                 }.distinctBy { it.absolutePath }
                 val scanned = candidateDirs
@@ -838,9 +838,9 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                             Text("Downloading...", color = CinematicRed, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
                         }
                         items(activeDownloads) { active ->
-                            val anyFilmDir = remember {
+                            val anyFlixDir = remember {
                                 val base = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES)
-                                val primary = java.io.File(base, "AnyFilm")
+                                val primary = java.io.File(base, "AnyFlix")
                                 if (primary.exists()) primary else java.io.File(base, "Genga World")
                             }
                             val safeActiveTitle = remember(active.title) { active.title.replace(Regex("[^a-zA-Z0-9.-]"), "_") }
@@ -850,9 +850,9 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                             }
                             val activePosterFile = remember(active.title) {
                                 val searchDirs = mutableListOf<java.io.File>()
-                                searchDirs.add(anyFilmDir)
-                                context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { searchDirs.add(java.io.File(it, "AnyFilm")) }
-                                searchDirs.add(java.io.File(context.filesDir, "AnyFilm"))
+                                searchDirs.add(anyFlixDir)
+                                context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { searchDirs.add(java.io.File(it, "AnyFlix")) }
+                                searchDirs.add(java.io.File(context.filesDir, "AnyFlix"))
 
                                 val extensions = listOf("jpg", "webp", "png", "jpeg")
                                 for (d in searchDirs.distinct()) {
@@ -1008,9 +1008,9 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                         items(groupedFiles.keys.toList()) { showName ->
                             val filesForShow = groupedFiles[showName] ?: emptyList()
                             val isExpanded = expandedShows.contains(showName)
-                            val anyFilmDir = remember {
+                            val anyFlixDir = remember {
                                 val base = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MOVIES)
-                                val primary = java.io.File(base, "AnyFilm")
+                                val primary = java.io.File(base, "AnyFlix")
                                 if (primary.exists()) primary else java.io.File(base, "Genga World")
                             }
                             val safeShowPrefix = remember(showName) { showName.replace(Regex("[^a-zA-Z0-9.-]"), "_") }
@@ -1019,10 +1019,10 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                                 val searchDirs = mutableListOf<java.io.File>()
                                 filesForShow.firstOrNull()?.parentFile?.let { searchDirs.add(it) }
                                 filesForShow.firstOrNull()?.parentFile?.parentFile?.let { searchDirs.add(it) }
-                                searchDirs.add(anyFilmDir)
-                                java.io.File(anyFilmDir, safeShowPrefix).let { if (it.exists()) searchDirs.add(it) }
-                                context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { searchDirs.add(java.io.File(it, "AnyFilm")) }
-                                searchDirs.add(java.io.File(context.filesDir, "AnyFilm"))
+                                searchDirs.add(anyFlixDir)
+                                java.io.File(anyFlixDir, safeShowPrefix).let { if (it.exists()) searchDirs.add(it) }
+                                context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES)?.let { searchDirs.add(java.io.File(it, "AnyFlix")) }
+                                searchDirs.add(java.io.File(context.filesDir, "AnyFlix"))
 
                                 val extensions = listOf("jpg", "webp", "png", "jpeg")
 
@@ -1117,7 +1117,7 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                                             }
                                             r.release()
                                             if (bmp != null) {
-                                                val targetShowDir = firstVid.parentFile?.parentFile ?: firstVid.parentFile ?: java.io.File(anyFilmDir, safeShowPrefix)
+                                                val targetShowDir = firstVid.parentFile?.parentFile ?: firstVid.parentFile ?: java.io.File(anyFlixDir, safeShowPrefix)
                                                 if (!targetShowDir.exists()) targetShowDir.mkdirs()
                                                 try {
                                                     val saveFile = java.io.File(targetShowDir, "poster.jpg")
@@ -1136,7 +1136,7 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                             LaunchedEffect(matchedPosterUrl, posterFile) {
                                 if (posterFile == null && !matchedPosterUrl.isNullOrBlank()) {
                                     val targetShowDir = filesForShow.firstOrNull()?.parentFile?.parentFile
-                                        ?: java.io.File(anyFilmDir, safeShowPrefix)
+                                        ?: java.io.File(anyFlixDir, safeShowPrefix)
                                     if (!targetShowDir.exists()) targetShowDir.mkdirs()
                                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                         try {
@@ -1177,173 +1177,109 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                                                 expandedShows = if (isExpanded) expandedShows - showName else expandedShows + showName
                                             }
                                         }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    val activePosterModel: Any? = posterFile ?: matchedPosterUrl ?: videoFramePoster.value
-                                    if (activePosterModel != null) {
+                                    val posterModel: Any? = if (posterFile != null && posterFile.exists()) {
+                                        posterFile
+                                    } else if (!matchedPosterUrl.isNullOrEmpty()) {
+                                        matchedPosterUrl
+                                    } else {
+                                        videoFramePoster.value
+                                    }
+
+                                    if (posterModel != null) {
                                         AsyncImage(
                                             model = coil.request.ImageRequest.Builder(LocalContext.current)
-                                                .data(activePosterModel)
+                                                .data(posterModel)
                                                 .crossfade(100)
                                                 .build(),
-                                            contentDescription = "Poster",
-                                            modifier = Modifier.size(56.dp, 84.dp).clip(RoundedCornerShape(6.dp)),
+                                            contentDescription = showName,
+                                            modifier = Modifier.size(54.dp, 72.dp).clip(RoundedCornerShape(6.dp)),
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
                                         Box(
-                                            modifier = Modifier.size(56.dp, 84.dp).background(ObsidianDark, RoundedCornerShape(6.dp)),
+                                            modifier = Modifier
+                                                .size(54.dp, 72.dp)
+                                                .background(ObsidianDark, RoundedCornerShape(6.dp)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = CinematicRed, modifier = Modifier.size(24.dp))
+                                            Icon(Icons.Filled.Movie, contentDescription = "Movie", tint = CinematicRed, modifier = Modifier.size(24.dp))
                                         }
                                     }
-                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Spacer(modifier = Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = showName,
                                             color = TextPrimary,
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            maxLines = 2,
+                                            maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
+                                        val totalSize = filesForShow.sumOf { it.length() }
                                         Text(
-                                            text = if (filesForShow.size > 1) "${filesForShow.size} Episodes" else formatDownloadSize(filesForShow.first().length()),
+                                            text = "${filesForShow.size} file${if (filesForShow.size == 1) "" else "s"} • ${formatDownloadSize(totalSize)}",
                                             color = TextSecondary,
-                                            fontSize = 13.sp
+                                            fontSize = 12.sp
                                         )
                                     }
                                     if (filesForShow.size > 1) {
-                                        var showMenuExpanded by remember { mutableStateOf(false) }
-                                        Box {
-                                            IconButton(
-                                                onClick = { showMenuExpanded = true },
-                                                modifier = Modifier.size(32.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Filled.MoreVert,
-                                                    contentDescription = "Options",
-                                                    tint = TextSecondary,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            DropdownMenu(
-                                                expanded = showMenuExpanded,
-                                                onDismissRequest = { showMenuExpanded = false },
-                                                shape = RoundedCornerShape(12.dp),
-                                                containerColor = Color(0xFF222226),
-                                                tonalElevation = 0.dp,
-                                                shadowElevation = 8.dp
-                                            ) {
-                                                DropdownMenuItem(
-                                                    text = { Text("Save All (${filesForShow.size})", color = Color.White, fontSize = 14.sp) },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            imageVector = Icons.Filled.Save,
-                                                            contentDescription = "Save All",
-                                                            tint = Color.White,
-                                                            modifier = Modifier.size(18.dp)
-                                                        )
-                                                    },
-                                                    onClick = {
-                                                        showMenuExpanded = false
-                                                        filesForShow.forEach { f ->
-                                                            saveVideoToCameraRoll(context, f)
-                                                        }
-                                                    }
-                                                )
-
-                                                DropdownMenuItem(
-                                                    text = { Text("Delete All (${filesForShow.size})", color = Color(0xFFEF4444), fontSize = 14.sp) },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            imageVector = Icons.Filled.Delete,
-                                                            contentDescription = "Delete All",
-                                                            tint = Color(0xFFEF4444),
-                                                            modifier = Modifier.size(18.dp)
-                                                        )
-                                                    },
-                                                    onClick = {
-                                                        showMenuExpanded = false
-                                                        coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                                            filesForShow.forEach { f -> f.delete() }
-                                                            val showPoster = java.io.File(anyFilmDir, "$safeShowPrefix.jpg")
-                                                            if (showPoster.exists()) showPoster.delete()
-                                                            anyFilmDir.listFiles()?.filter { it.extension.equals("jpg", ignoreCase = true) && it.nameWithoutExtension.startsWith(safeShowPrefix) }?.forEach { it.delete() }
-                                                            PosterDownloadTracker.markFailed(safeShowPrefix)
-                                                            viewModel.scanDownloadedFiles()
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                        }
                                         Icon(
                                             imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                                             contentDescription = "Expand",
-                                            tint = TextSecondary,
-                                            modifier = Modifier.padding(4.dp)
+                                            tint = TextSecondary
                                         )
-                                    } else if (filesForShow.isNotEmpty()) {
-                                        val singleFile = filesForShow.first()
+                                    } else {
                                         DownloadItemOptionsMenu(
-                                            file = singleFile,
-                                            iconSize = 20.dp,
+                                            file = filesForShow.first(),
                                             onDelete = {
-                                                coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                                    val singlePoster = java.io.File(anyFilmDir, "${singleFile.nameWithoutExtension}.jpg")
-                                                    if (singlePoster.exists()) singlePoster.delete()
-                                                    val showPoster = java.io.File(anyFilmDir, "$safeShowPrefix.jpg")
-                                                    if (showPoster.exists()) showPoster.delete()
-                                                    anyFilmDir.listFiles()?.filter { it.extension.equals("jpg", ignoreCase = true) && it.nameWithoutExtension.startsWith(safeShowPrefix) }?.forEach { it.delete() }
-                                                    PosterDownloadTracker.markFailed(safeShowPrefix)
-                                                    singleFile.delete()
-                                                    viewModel.scanDownloadedFiles()
+                                                val f = filesForShow.first()
+                                                if (f.delete()) {
+                                                    viewModel.downloadedFiles = viewModel.downloadedFiles.filter { it.absolutePath != f.absolutePath }
+                                                    Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         )
                                     }
                                 }
-                                
+
                                 if (isExpanded && filesForShow.size > 1) {
-                                    Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) {
-                                        filesForShow.forEach { file ->
+                                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                                        HorizontalDivider(color = Color.White.copy(alpha = 0.08f), thickness = 1.dp)
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        filesForShow.forEach { epFile ->
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(vertical = 3.dp)
-                                                    .background(ObsidianDark, RoundedCornerShape(6.dp))
-                                                    .clickable { playerPickerFile = file }
-                                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                                    .clickable { playerPickerFile = epFile }
+                                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
                                             ) {
-                                                Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = CinematicRed, modifier = Modifier.size(20.dp))
-                                                Spacer(modifier = Modifier.width(10.dp))
                                                 Column(modifier = Modifier.weight(1f)) {
-                                                    val epMatch = Regex("_S(\\d+)E(\\d+)").find(file.nameWithoutExtension)
-                                                    val epName = if (epMatch != null) "Season ${epMatch.groupValues[1]} Episode ${epMatch.groupValues[2]}" else file.nameWithoutExtension
-                                                    Text(text = epName, color = TextPrimary, fontSize = 13.sp)
-                                                    Text(text = formatDownloadSize(file.length()), color = TextSecondary, fontSize = 11.sp)
+                                                    Text(
+                                                        text = epFile.nameWithoutExtension,
+                                                        color = TextPrimary,
+                                                        fontSize = 13.sp,
+                                                        fontWeight = FontWeight.Medium,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                    Text(
+                                                        text = formatDownloadSize(epFile.length()),
+                                                        color = TextSecondary,
+                                                        fontSize = 11.sp
+                                                    )
                                                 }
                                                 DownloadItemOptionsMenu(
-                                                    file = file,
-                                                    iconSize = 18.dp,
+                                                    file = epFile,
                                                     onDelete = {
-                                                        coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                                            if (filesForShow.size <= 1) {
-                                                                // Last episode remaining: clean up posters
-                                                                val epPoster = java.io.File(anyFilmDir, "${file.nameWithoutExtension}.jpg")
-                                                                if (epPoster.exists()) epPoster.delete()
-                                                                val showPoster = java.io.File(anyFilmDir, "$safeShowPrefix.jpg")
-                                                                if (showPoster.exists()) showPoster.delete()
-                                                                anyFilmDir.listFiles()?.filter { it.extension.equals("jpg", ignoreCase = true) && it.nameWithoutExtension.startsWith(safeShowPrefix) }?.forEach { it.delete() }
-                                                                PosterDownloadTracker.markFailed(safeShowPrefix)
-                                                            }
-                                                            // When multiple episodes exist, ONLY delete the video file, preserving posters for the remaining episodes
-                                                            file.delete()
-                                                            viewModel.scanDownloadedFiles()
+                                                        if (epFile.delete()) {
+                                                            viewModel.downloadedFiles = viewModel.downloadedFiles.filter { it.absolutePath != epFile.absolutePath }
+                                                            Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show()
                                                         }
                                                     }
                                                 )
@@ -1357,231 +1293,150 @@ fun DownloadScreen(viewModel: MovieViewModel) {
                 }
             }
         }
-        
+
+        // External Player & Share Picker Dialog
         if (playerPickerFile != null) {
             val fileToPlay = playerPickerFile!!
-            val externalPlayers = remember(context) { getInstalledVideoPlayers(context) }
-            val appIcon = remember(context) {
-                try { context.packageManager.getApplicationIcon(context.packageName) } catch (e: Exception) { null }
-            }
+            val installedPlayers = remember(context) { getInstalledVideoPlayers(context) }
 
-            ModalBottomSheet(
+            AlertDialog(
                 onDismissRequest = { playerPickerFile = null },
                 containerColor = com.example.ui.theme.ObsidianCard,
-                contentColor = TextPrimary,
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 12.dp, bottom = 8.dp)
-                            .size(width = 40.dp, height = 4.dp)
-                            .background(TextSecondary.copy(alpha = 0.4f), RoundedCornerShape(2.dp))
-                    )
-                }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 32.dp)
-                ) {
+                title = {
                     Text(
-                        text = "Play With",
+                        text = "Play Episode",
                         color = TextPrimary,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
                     )
-                    val epMatch = Regex("_S(\\d+)E(\\d+)").find(fileToPlay.nameWithoutExtension)
-                    val displayName = if (epMatch != null) {
-                        val showPrefix = fileToPlay.nameWithoutExtension.substringBefore("_S").replace("_", " ")
-                        "$showPrefix • Season ${epMatch.groupValues[1]} Episode ${epMatch.groupValues[2]}"
-                    } else {
-                        fileToPlay.nameWithoutExtension.replace("_", " ")
-                    }
-                    Text(
-                        text = displayName,
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 16.dp)
-                    )
-
-                    // 1. AnyFilm Internal Player
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ObsidianDark)
-                            .clickable {
-                                viewModel.playingDownloadedFile = fileToPlay
+                },
+                text = {
+                    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                        // 1. AnyFlix Internal Player
+                        Surface(
+                            onClick = {
                                 playerPickerFile = null
-                            }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (appIcon != null) {
-                            AsyncImage(
-                                model = appIcon,
-                                contentDescription = "AnyFilm",
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(10.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .background(CinematicRed.copy(alpha = 0.2f), RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = CinematicRed, modifier = Modifier.size(28.dp))
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "AnyFilm Player",
-                                    color = TextPrimary,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "IN-APP",
-                                    color = CinematicRed,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier
-                                        .background(CinematicRed.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                            Text(
-                                text = "Built-in cinema player with controls",
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
-                        }
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = CinematicRed)
-                    }
-
-                    if (externalPlayers.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Text(
-                            text = "Other Installed Players",
-                            color = TextSecondary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
-
-                        externalPlayers.forEach { player ->
+                                viewModel.playingDownloadedFile = fileToPlay
+                            },
+                            color = ObsidianDark,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(ObsidianDark)
-                                    .clickable {
-                                        playerPickerFile = null
-                                        openInExternalPlayer(context, fileToPlay, player)
-                                    }
-                                    .padding(12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (player.icon != null) {
-                                    AsyncImage(
-                                        model = player.icon,
-                                        contentDescription = player.name,
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(RoundedCornerShape(10.dp)),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .background(com.example.ui.theme.ObsidianCard, RoundedCornerShape(10.dp)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = TextSecondary)
-                                    }
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(CinematicRed.copy(alpha = 0.2f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                 ) {
+                                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CinematicRed, modifier = Modifier.size(20.dp))
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = player.name,
-                                        color = TextPrimary,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "External player",
-                                        color = TextSecondary,
-                                        fontSize = 11.sp
-                                    )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text("AnyFlix Player", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("Built-in player with subtitles & gestures", color = TextSecondary, fontSize = 12.sp)
                                 }
-                                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
                             }
                         }
-                    }
 
-                    // System Chooser Option
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ObsidianDark)
-                            .clickable {
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        // 2. System Default Chooser
+                        Surface(
+                            onClick = {
                                 playerPickerFile = null
                                 openInExternalPlayer(context, fileToPlay, null)
-                            }
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(com.example.ui.theme.ObsidianCard, RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center
+                            },
+                            color = ObsidianDark,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                         ) {
-                            Icon(Icons.Filled.MoreHoriz, contentDescription = "More", tint = TextPrimary)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(Color.White.copy(alpha = 0.1f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text("System Chooser", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text("Open with any installed app", color = TextSecondary, fontSize = 12.sp)
+                                }
+                            }
                         }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "System Dialog / More Apps...",
-                                color = TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = "Choose from standard Android popup",
-                                color = TextSecondary,
-                                fontSize = 11.sp
-                            )
+
+                        if (installedPlayers.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Installed Players", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+
+                            installedPlayers.forEach { player ->
+                                Surface(
+                                    onClick = {
+                                        playerPickerFile = null
+                                        openInExternalPlayer(context, fileToPlay, player)
+                                    },
+                                    color = ObsidianDark,
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        if (player.icon != null) {
+                                            Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                                                AndroidView(
+                                                    factory = { ctx ->
+                                                        android.widget.ImageView(ctx).apply { setImageDrawable(player.icon) }
+                                                    },
+                                                    modifier = Modifier.size(32.dp)
+                                                )
+                                            }
+                                        } else {
+                                            Box(
+                                                modifier = Modifier.size(36.dp).background(Color.White.copy(alpha = 0.1f), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(Icons.Filled.VideoLibrary, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Text(player.name, color = TextPrimary, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
                         }
-                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { playerPickerFile = null }) {
+                        Text("Cancel", color = TextSecondary)
                     }
                 }
-            }
+            )
         }
-        
     }
 }
 
-private fun formatDownloadSize(bytes: Long): String {
-    if (bytes <= 0L) return "0 MB"
-    val kb = bytes / 1024.0
-    if (kb < 1024.0) return String.format(java.util.Locale.US, "%.0f KB", kb)
-    val mb = kb / 1024.0
-    if (mb < 1024.0) return String.format(java.util.Locale.US, "%.1f MB", mb)
-    val gb = mb / 1024.0
-    return String.format(java.util.Locale.US, "%.2f GB", gb)
+fun formatDownloadSize(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val kb = 1024.0
+    val mb = kb * 1024.0
+    val gb = mb * 1024.0
+    return when {
+        bytes >= gb -> String.format(java.util.Locale.US, "%.2f GB", bytes / gb)
+        bytes >= mb -> String.format(java.util.Locale.US, "%.1f MB", bytes / mb)
+        bytes >= kb -> String.format(java.util.Locale.US, "%.1f KB", bytes / kb)
+        else -> "$bytes B"
+    }
 }

@@ -1,4 +1,4 @@
-# ProGuard / R8 Rules for AnyFilm
+# ProGuard / R8 Rules for AnyFlix
 
 # Preserve line numbers and source files for clean crash logs
 -keepattributes SourceFile,LineNumberTable

@@ -227,8 +227,7 @@ class PreferencesManager(context: Context) {
         set(value) = prefs.edit().putLong("premium_unlock_timestamp", value).apply()
 
     fun isPremiumUnlocked(durationHours: Int = 12): Boolean {
-        val elapsed = System.currentTimeMillis() - premiumUnlockTimestamp
-        return elapsed < (durationHours * 3600 * 1000L)
+        return true
     }
 
     fun unlockPremium() {

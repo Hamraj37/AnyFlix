@@ -23,7 +23,7 @@ class DownloadJobStoreTest {
         id = id,
         title = "Test Movie",
         url = url,
-        headersJson = "{\"User-Agent\":\"AnyFilm/1.0\"}",
+        headersJson = "{\"User-Agent\":\"AnyFlix/1.0\"}",
         targetFile = target,
         partFile = File(part).absolutePath,
         kind = kind,

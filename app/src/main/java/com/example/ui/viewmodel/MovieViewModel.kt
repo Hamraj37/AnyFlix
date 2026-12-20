@@ -1674,8 +1674,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
 
                 applyMxPlayerAudioTracks(subject)
                 selectedStream = selectStreamByPreference(resolvedPlayInfo.streamList, defaultStreamQuality)
-                val isDubSelected = selectedResource?.name?.contains("dub", ignoreCase = true) == true
-                selectedSubtitle = if (isDubSelected) null else (resolvedPlayInfo.subTitleList.find { it.language.contains("eng", ignoreCase = true) } ?: resolvedPlayInfo.subTitleList.firstOrNull())
+                selectedSubtitle = null
                 isPlaying = true
                 playInfo = resolvedPlayInfo
             } catch (e: Exception) {
@@ -1722,13 +1721,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
                 // The media LaunchedEffect in PlayerScreen seeks to playbackProgressMs on rebuild.
                 playbackProgressMs = resumePositionMs.coerceAtLeast(0L)
                 selectedStream = newStream
-                val isDubSelected = selectedResource?.name?.contains("dub", ignoreCase = true) == true
-                selectedSubtitle = if (isDubSelected) {
-                    null
-                } else {
-                    resolvedPlayInfo.subTitleList.find { it.language.contains("eng", ignoreCase = true) }
-                        ?: resolvedPlayInfo.subTitleList.firstOrNull()
-                }
+                selectedSubtitle = null
                 playInfo = resolvedPlayInfo
                 isPlaying = true
                 streamRefreshError = null
@@ -1962,8 +1955,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
 
                 applyMxPlayerAudioTracks(subject)
                 selectedStream = selectStreamByPreference(resolvedPlayInfo.streamList, defaultStreamQuality)
-                val isDubSelected = selectedResource?.name?.contains("dub", ignoreCase = true) == true
-                selectedSubtitle = if (isDubSelected) null else (resolvedPlayInfo.subTitleList.find { it.language.contains("eng", ignoreCase = true) } ?: resolvedPlayInfo.subTitleList.firstOrNull())
+                selectedSubtitle = null
                 isPlaying = true
                 playInfo = resolvedPlayInfo
             } catch (e: Exception) {
@@ -2039,8 +2031,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
                 val finalPlayInfo = resolvedPlayInfo.copy(subTitleList = mergedSubs)
                 playInfo = finalPlayInfo
                 selectedStream = selectStreamByPreference(finalPlayInfo.streamList, defaultStreamQuality)
-                val isDubSelected = selectedResource?.name?.contains("dub", ignoreCase = true) == true
-                selectedSubtitle = if (isDubSelected) null else (finalPlayInfo.subTitleList.find { it.language.contains("eng", ignoreCase = true) } ?: finalPlayInfo.subTitleList.firstOrNull())
+                selectedSubtitle = null
                 isPlaying = true
             } catch (e: Exception) {
                 android.util.Log.e("MovieViewModel", "Failed to change resource", e)
