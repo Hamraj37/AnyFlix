@@ -970,12 +970,12 @@ fun MainContent(viewModel: MovieViewModel) {
                 )
             } else {
             when (activeTab) {
-                "home" -> HomeScreen(viewModel)
+                "home" -> HomeScreen(viewModel, onNavigateToWatchlist = { activeTab = "watchlist" })
                 "search" -> SearchScreen(viewModel)
                 "livetv" -> LiveTvScreen(viewModel)
                 "watchlist" -> WatchlistScreen(
                     viewModel,
-                    onBack = { activeTab = "settings" }
+                    onBack = { activeTab = "home" }
                 )
                 "download" -> DownloadScreen(viewModel)
                 "settings" -> SettingsScreen(

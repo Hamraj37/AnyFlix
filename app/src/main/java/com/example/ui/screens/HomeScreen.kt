@@ -13,11 +13,13 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
@@ -56,7 +58,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun HomeScreen(viewModel: MovieViewModel) {
+fun HomeScreen(
+    viewModel: MovieViewModel,
+    onNavigateToWatchlist: () -> Unit = {}
+) {
     val trending by viewModel.trendingMovies.collectAsState()
     val categoryMovies by viewModel.categoryMovies.collectAsState()
     val categorySections by viewModel.categorySections.collectAsState()
@@ -126,11 +131,12 @@ fun HomeScreen(viewModel: MovieViewModel) {
     } else if (viewModel.isDashboardLoading || (viewModel.isCategoryLoading && bannerMovies.isEmpty() && validSections.isEmpty() && categoryMovies.isEmpty())) {
         DashboardShimmerScreen()
     } else {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(ObsidianDark)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(ObsidianDark)
+            ) {
             // Hero Slider/Banner Section (Auto-cycling Carousel)
             if (bannerMovies.isNotEmpty()) {
                 item {
@@ -534,12 +540,64 @@ fun HomeScreen(viewModel: MovieViewModel) {
             }
         }
 
-            // Bottom space padding
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
+        // Bottom space padding
+        item {
+            Spacer(modifier = Modifier.height(80.dp))
+        }
+    }
+
+    // Floating Header for My Watchlist
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            onClick = onNavigateToWatchlist,
+            shape = RoundedCornerShape(20.dp),
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Bookmark,
+                    contentDescription = "My Watchlist",
+                    tint = CinematicRed,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Watchlist",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                if (favorites.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .background(CinematicRed, CircleShape)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "${favorites.size}",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White
+                        )
+                    }
+                }
             }
         }
     }
+}
 
     filterSheetConfig?.let { (chId, genre, country) ->
         MovieBoxFilterSheet(
@@ -592,6 +650,7 @@ fun HomeScreen(viewModel: MovieViewModel) {
             onDismiss = { selectedStaffItem = null }
         )
     }
+}
 }
 
 /**
