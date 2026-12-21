@@ -160,18 +160,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             )
                     )
 
-                    // Close Button
-                    IconButton(
-                        onClick = { viewModel.selectedSubject = null },
-                        modifier = Modifier
-                            .statusBarsPadding()
-                            .padding(top = 16.dp, start = 16.dp)
-                            .align(Alignment.TopStart)
-                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                            .testTag("detail_close_button")
-                    ) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
+
 
                     // Centered Play Button on Cover Image
                     Box(
@@ -621,6 +610,33 @@ fun DetailScreen(viewModel: MovieViewModel) {
             // Bottom space
             item {
                 Spacer(modifier = Modifier.height(40.dp))
+            }
+        }
+
+        // Floating Fixed Close Button
+        Surface(
+            onClick = { viewModel.selectedSubject = null },
+            shape = CircleShape,
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f)),
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(top = 12.dp, start = 16.dp)
+                .align(Alignment.TopStart)
+                .size(40.dp)
+                .testTag("detail_close_button")
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
 
