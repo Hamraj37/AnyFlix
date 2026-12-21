@@ -548,7 +548,7 @@ fun HomeScreen(
         }
     }
 
-    // Floating Header for Search & My Watchlist
+    // Floating Header for Search & My Watchlist (Icon Only)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -557,74 +557,45 @@ fun HomeScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Floating Search Button
+        // Floating Search Button (Icon Only)
         Surface(
             onClick = onNavigateToSearch,
-            shape = RoundedCornerShape(20.dp),
+            shape = CircleShape,
             color = ObsidianCard.copy(alpha = 0.88f),
             shadowElevation = 6.dp,
             border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier.padding(10.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.Search,
                     contentDescription = "Search",
                     tint = TextPrimary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Search",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
 
-        // Floating Watchlist Button
+        // Floating Watchlist Button (Icon Only)
         Surface(
             onClick = onNavigateToWatchlist,
-            shape = RoundedCornerShape(20.dp),
+            shape = CircleShape,
             color = ObsidianCard.copy(alpha = 0.88f),
             shadowElevation = 6.dp,
             border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier.padding(10.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.Bookmark,
                     contentDescription = "My Watchlist",
                     tint = CinematicRed,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(20.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Watchlist",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                if (favorites.isNotEmpty()) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .background(CinematicRed, CircleShape)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "${favorites.size}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
-                }
             }
         }
     }
