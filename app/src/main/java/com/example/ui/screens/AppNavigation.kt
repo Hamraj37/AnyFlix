@@ -970,7 +970,11 @@ fun MainContent(viewModel: MovieViewModel) {
                 )
             } else {
             when (activeTab) {
-                "home" -> HomeScreen(viewModel, onNavigateToWatchlist = { activeTab = "watchlist" })
+                "home" -> HomeScreen(
+                    viewModel,
+                    onNavigateToWatchlist = { activeTab = "watchlist" },
+                    onNavigateToSearch = { activeTab = "search" }
+                )
                 "search" -> SearchScreen(viewModel)
                 "livetv" -> LiveTvScreen(viewModel)
                 "watchlist" -> WatchlistScreen(
@@ -1034,20 +1038,6 @@ fun MainContent(viewModel: MovieViewModel) {
                                     unselectedTextColor = TextSecondary
                                 ),
                                 modifier = Modifier.testTag("nav_home")
-                            )
-                            NavigationBarItem(
-                                selected = activeTab == "search",
-                                onClick = { activeTab = "search" },
-                                icon = { Icon(if (activeTab == "search") Icons.Filled.Search else Icons.Outlined.Search, contentDescription = "Search") },
-                                label = { Text("Search", fontSize = 10.sp, maxLines = 1, softWrap = false) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianDark,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_search")
                             )
                             NavigationBarItem(
                                 selected = activeTab == "livetv",
@@ -1462,19 +1452,6 @@ fun NavigationBarPreview() {
                         onClick = { selectedTab = "home" },
                         icon = { Icon(if (selectedTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
                         label = { Text("Home", fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = CinematicRed,
-                            selectedTextColor = CinematicRed,
-                            indicatorColor = ObsidianDark,
-                            unselectedIconColor = TextSecondary,
-                            unselectedTextColor = TextSecondary
-                        )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == "search",
-                        onClick = { selectedTab = "search" },
-                        icon = { Icon(if (selectedTab == "search") Icons.Filled.Search else Icons.Outlined.Search, contentDescription = "Search") },
-                        label = { Text("Search", fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = CinematicRed,
                             selectedTextColor = CinematicRed,

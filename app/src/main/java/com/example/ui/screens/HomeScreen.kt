@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WifiOff
 import kotlinx.coroutines.launch
@@ -60,7 +61,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun HomeScreen(
     viewModel: MovieViewModel,
-    onNavigateToWatchlist: () -> Unit = {}
+    onNavigateToWatchlist: () -> Unit = {},
+    onNavigateToSearch: () -> Unit = {}
 ) {
     val trending by viewModel.trendingMovies.collectAsState()
     val categoryMovies by viewModel.categoryMovies.collectAsState()
@@ -546,15 +548,44 @@ fun HomeScreen(
         }
     }
 
-    // Floating Header for My Watchlist
+    // Floating Header for Search & My Watchlist
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.End,
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Floating Search Button
+        Surface(
+            onClick = onNavigateToSearch,
+            shape = RoundedCornerShape(20.dp),
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = "Search",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Search",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+            }
+        }
+
+        // Floating Watchlist Button
         Surface(
             onClick = onNavigateToWatchlist,
             shape = RoundedCornerShape(20.dp),
