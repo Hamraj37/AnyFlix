@@ -61,6 +61,7 @@ fun HomeScreen(viewModel: MovieViewModel) {
     val categoryMovies by viewModel.categoryMovies.collectAsState()
     val categorySections by viewModel.categorySections.collectAsState()
     val favorites by viewModel.favoritesList.collectAsState()
+    val activeCategories by viewModel.activeCategories.collectAsState()
 
     var selectedCatalogSection by remember { mutableStateOf<CategorySection?>(null) }
     var filterSheetConfig by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
@@ -138,8 +139,12 @@ fun HomeScreen(viewModel: MovieViewModel) {
                     LaunchedEffect(pagerState, bannerMovies) {
                         while (bannerMovies.isNotEmpty()) {
                             kotlinx.coroutines.delay(4500)
-                            val nextPage = (pagerState.currentPage + 1) % bannerMovies.size
-                            pagerState.animateScrollToPage(nextPage)
+                            try {
+                                if (bannerMovies.isNotEmpty()) {
+                                    val nextPage = (pagerState.currentPage + 1) % bannerMovies.size
+                                    pagerState.animateScrollToPage(nextPage)
+                                }
+                            } catch (_: Exception) {}
                         }
                     }
 
@@ -291,10 +296,10 @@ fun HomeScreen(viewModel: MovieViewModel) {
                                         OutlinedButton(
                                             onClick = { viewModel.toggleFavorite(heroMovie) },
                                             shape = RoundedCornerShape(24.dp),
-                                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                                            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.35f)),
                                             colors = ButtonDefaults.outlinedButtonColors(
-                                                containerColor = Color.White.copy(alpha = 0.12f),
-                                                contentColor = Color.White
+                                                containerColor = ObsidianCard.copy(alpha = 0.6f),
+                                                contentColor = TextPrimary
                                             ),
                                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                                         ) {
@@ -342,22 +347,20 @@ fun HomeScreen(viewModel: MovieViewModel) {
             // Horizontal Category filter chips (Immediately beneath OTT Row)
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
-                    val categories by viewModel.activeCategories.collectAsState()
-
-                    LaunchedEffect(categories) {
-                        if (categories.isNotEmpty() && categories.none { it.first == viewModel.selectedCategoryTab }) {
-                            viewModel.loadCategoryList(categories.first().first)
+                    LaunchedEffect(activeCategories) {
+                        if (activeCategories.isNotEmpty() && activeCategories.none { it.first == viewModel.selectedCategoryTab }) {
+                            viewModel.loadCategoryList(activeCategories.first().first)
                         }
                     }
 
                     // Hide category tab row when only 1 category exists
-                    if (categories.size > 1) {
+                    if (activeCategories.size > 1) {
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = if (categories.size <= 4) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = if (activeCategories.size <= 4) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                         ) {
-                            items(categories) { cat ->
+                            items(activeCategories) { cat ->
                                 FilterChip(
                                     selected = viewModel.selectedCategoryTab == cat.first,
                                     onClick = { viewModel.loadCategoryList(cat.first) },
@@ -843,7 +846,7 @@ fun AllCatalogScreen(
                     modifier = Modifier
                         .width(104.dp)
                         .fillMaxHeight()
-                        .background(Color(0xFF141418)),
+                        .background(ObsidianCard),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(rankingCategories, key = { it.type }) { cat ->
