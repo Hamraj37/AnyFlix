@@ -40,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -548,7 +551,7 @@ fun HomeScreen(
         }
     }
 
-    // Floating Header for Search & My Watchlist (Icon Only)
+    // Floating Header for App Name, Search & My Watchlist
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -557,7 +560,7 @@ fun HomeScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Floating Search Button (Icon Only)
+        // Floating Search Button
         Surface(
             onClick = onNavigateToSearch,
             shape = CircleShape,
@@ -578,7 +581,39 @@ fun HomeScreen(
             }
         }
 
-        // Floating Watchlist Button (Icon Only)
+        // Floating App Name Header Pill in Center
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                    contentDescription = "AnyFlix Logo",
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        append("ANY")
+                        withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
+                            append("FLIX")
+                        }
+                    },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.5.sp,
+                    color = TextPrimary
+                )
+            }
+        }
+
+        // Floating Watchlist Button
         Surface(
             onClick = onNavigateToWatchlist,
             shape = CircleShape,

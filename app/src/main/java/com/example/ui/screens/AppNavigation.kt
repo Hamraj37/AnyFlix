@@ -97,146 +97,12 @@ import kotlin.math.roundToInt
 import com.example.ui.player.*
 
 @Composable
-fun SplashScreen(
-    isReady: Boolean,
-    onFinish: () -> Unit
-) {
-    var startAnimation by remember { mutableStateOf(false) }
-    val alphaAnim by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 600),
-        label = "splash_fade_in"
-    )
-    val scaleAnim by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0.85f,
-        animationSpec = androidx.compose.animation.core.tween(
-            durationMillis = 700,
-            easing = androidx.compose.animation.core.FastOutSlowInEasing
-        ),
-        label = "splash_scale"
-    )
-
-    LaunchedEffect(Unit) {
-        startAnimation = true
-    }
-
-    LaunchedEffect(isReady) {
-        val startTime = System.currentTimeMillis()
-        val minDisplayTimeMs = 7000L // Guaranteed minimum 7-8s display
-        val maxWaitTimeMs = 8500L    // Maximum safety timeout (8.5 seconds)
-
-        while (isActive) {
-            val elapsed = System.currentTimeMillis() - startTime
-            if (isReady && elapsed >= minDisplayTimeMs) {
-                onFinish()
-                break
-            }
-            if (elapsed >= maxWaitTimeMs) {
-                onFinish()
-                break
-            }
-            delay(50L)
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF140204),
-                        ObsidianDark,
-                        Color(0xFF07080D)
-                    )
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .alpha(alphaAnim)
-                .scale(scaleAnim)
-        ) {
-            // Standalone App Logo sitting cleanly on dark background
-            androidx.compose.foundation.Image(
-                painter = painterResource(id = R.drawable.ic_popup_logo),
-                contentDescription = "AnyFlix Logo",
-                modifier = Modifier.size(110.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Cinematic App Title
-            Text(
-                text = buildAnnotatedString {
-                    append("ANY")
-                    withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
-                        append("FLIX")
-                    }
-                },
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 3.sp,
-                color = TextPrimary
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "Stream Endless Cinema",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal,
-                letterSpacing = 1.5.sp,
-                color = TextSecondary
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Smooth sleek loading bar
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = CinematicRed,
-                strokeWidth = 2.dp
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalAnimationApi::class)
-@Composable
 fun MovieBoxApp(viewModel: MovieViewModel) {
-    val trending by viewModel.trendingMovies.collectAsState()
-    val categoryMovies by viewModel.categoryMovies.collectAsState()
-    val isContentReady = remember(trending, categoryMovies, viewModel.isDashboardLoading) {
-        (trending.isNotEmpty() || categoryMovies.isNotEmpty()) && !viewModel.isDashboardLoading
-    }
-
-    var showSplash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
-
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        AnimatedContent(
-            targetState = showSplash,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(400)) with
-                fadeOut(animationSpec = tween(400))
-            },
-            label = "splash_to_main_transition"
-        ) { isSplashVisible ->
-            if (isSplashVisible) {
-                SplashScreen(
-                    isReady = isContentReady,
-                    onFinish = { showSplash = false }
-                )
-            } else {
-                MainContent(viewModel)
-            }
-        }
+        MainContent(viewModel)
     }
 }
 
@@ -1383,13 +1249,7 @@ fun DashboardShimmerScreen() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF07080D)
-@Composable
-fun SplashScreenPreview() {
-    MyApplicationTheme {
-        SplashScreen(isReady = false, onFinish = {})
-    }
-}
+
 
 @Preview(showBackground = true, backgroundColor = 0xFF07080D)
 @Composable
