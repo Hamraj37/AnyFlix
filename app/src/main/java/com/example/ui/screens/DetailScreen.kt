@@ -118,7 +118,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(320.dp)
                 ) {
                     val optimalBackdropUrl = androidx.compose.runtime.remember(subject.backdrop, subject.poster) {
                         val sourceUrl = subject.backdrop?.ifBlank { null } ?: subject.poster
@@ -455,9 +455,9 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             },
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = ObsidianCard,
-                                contentColor = Color.White
+                                contentColor = TextPrimary
                             ),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
+                            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.25f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
@@ -466,14 +466,14 @@ fun DetailScreen(viewModel: MovieViewModel) {
                         ) {
                             if (isPreparingDownload) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = TextPrimary,
                                     modifier = Modifier.size(18.dp),
                                     strokeWidth = 2.dp
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Loading options...", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             } else {
-                                Icon(Icons.Filled.Download, contentDescription = "Download Movie", tint = Color.White)
+                                Icon(Icons.Filled.Download, contentDescription = "Download Movie", tint = TextPrimary)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Download Movie", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             }
@@ -607,7 +607,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                                 Icon(
                                     Icons.Filled.Download,
                                     contentDescription = "Download Episode",
-                                    tint = Color.White.copy(alpha = 0.85f),
+                                    tint = TextSecondary,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }

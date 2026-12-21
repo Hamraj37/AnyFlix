@@ -864,6 +864,7 @@ fun AllCatalogScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
     ) {
         // Top Header
         Row(
