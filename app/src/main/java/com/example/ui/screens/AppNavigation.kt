@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
 import com.example.data.local.FavoriteEntity
 import com.example.data.local.HistoryEntity
@@ -62,6 +64,7 @@ import com.example.ui.theme.*
 import com.example.ui.components.SupportUnlockDialog
 import com.example.ui.viewmodel.MovieViewModel
 import com.example.ui.viewmodel.ActiveDownload
+import com.example.ui.viewmodel.AppUpdateInfo
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -957,12 +960,65 @@ fun MainContent(viewModel: MovieViewModel) {
         if (viewModel.isMusic && activeTab == "settings") {
             BackHandler { activeTab = "home" }
         }
-        Scaffold(
-            bottomBar = {
-                if (!showMusicShell && viewModel.playInfo == null && viewModel.playingDownloadedFile == null && !viewModel.isLiveTvPlaying) {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (showMusicShell) {
+                com.example.ui.music.MusicRootShell(
+                    movieViewModel = viewModel,
+                    onOpenSettings = { activeTab = "settings" }
+                )
+            } else {
+            when (activeTab) {
+                "home" -> HomeScreen(viewModel)
+                "search" -> SearchScreen(viewModel)
+                "livetv" -> LiveTvScreen(viewModel)
+                "watchlist" -> WatchlistScreen(
+                    viewModel,
+                    onBack = { activeTab = "settings" }
+                )
+                "download" -> DownloadScreen(viewModel)
+                "settings" -> SettingsScreen(
+                    viewModel, 
+                    onNavigateToHistory = { activeTab = "history" },
+                    onNavigateToWatchlist = { activeTab = "watchlist" },
+                    onNavigateToManageCategories = { activeTab = "manage_categories" }
+                )
+                "manage_categories" -> ManageCategoriesScreen(
+                    viewModel,
+                    onBack = { activeTab = "settings" }
+                )
+                "history" -> HistoryScreen(
+                    viewModel,
+                    onBack = { activeTab = "settings" }
+                )
+            }
+            }
+        }
+
+        // Floating Navigation Bar (Dock / FAB style)
+        if (!showMusicShell && viewModel.playInfo == null && viewModel.playingDownloadedFile == null && !viewModel.isLiveTvPlaying) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .navigationBarsPadding(),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(16.dp, RoundedCornerShape(28.dp)),
+                    shape = RoundedCornerShape(28.dp),
+                    color = ObsidianCard,
+                    tonalElevation = 12.dp,
+                    border = BorderStroke(1.dp, Color(0xFF2E2E38).copy(alpha = 0.6f))
+                ) {
                     NavigationBar(
-                        containerColor = ObsidianDark,
-                        tonalElevation = 8.dp
+                        containerColor = Color.Transparent,
+                        tonalElevation = 0.dp,
+                        windowInsets = WindowInsets(0, 0, 0, 0)
                     ) {
                         if (!isForceUpdateActive) {
                             NavigationBarItem(
@@ -973,7 +1029,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
+                                    indicatorColor = ObsidianDark,
                                     unselectedIconColor = TextSecondary,
                                     unselectedTextColor = TextSecondary
                                 ),
@@ -987,7 +1043,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
+                                    indicatorColor = ObsidianDark,
                                     unselectedIconColor = TextSecondary,
                                     unselectedTextColor = TextSecondary
                                 ),
@@ -1001,7 +1057,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
+                                    indicatorColor = ObsidianDark,
                                     unselectedIconColor = TextSecondary,
                                     unselectedTextColor = TextSecondary
                                 ),
@@ -1017,7 +1073,7 @@ fun MainContent(viewModel: MovieViewModel) {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = CinematicRed,
                                 selectedTextColor = CinematicRed,
-                                indicatorColor = ObsidianCard,
+                                indicatorColor = ObsidianDark,
                                 unselectedIconColor = TextSecondary,
                                 unselectedTextColor = TextSecondary
                             ),
@@ -1033,7 +1089,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
+                                    indicatorColor = ObsidianDark,
                                     unselectedIconColor = TextSecondary,
                                     unselectedTextColor = TextSecondary
                                 ),
@@ -1041,44 +1097,6 @@ fun MainContent(viewModel: MovieViewModel) {
                             )
                         }
                     }
-                }
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(if (viewModel.isLiveTvPlaying || showMusicShell) PaddingValues(0.dp) else innerPadding)
-            ) {
-                if (showMusicShell) {
-                    com.example.ui.music.MusicRootShell(
-                        movieViewModel = viewModel,
-                        onOpenSettings = { activeTab = "settings" }
-                    )
-                } else {
-                when (activeTab) {
-                    "home" -> HomeScreen(viewModel)
-                    "search" -> SearchScreen(viewModel)
-                    "livetv" -> LiveTvScreen(viewModel)
-                    "watchlist" -> WatchlistScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                    "download" -> DownloadScreen(viewModel)
-                    "settings" -> SettingsScreen(
-                        viewModel, 
-                        onNavigateToHistory = { activeTab = "history" },
-                        onNavigateToWatchlist = { activeTab = "watchlist" },
-                        onNavigateToManageCategories = { activeTab = "manage_categories" }
-                    )
-                    "manage_categories" -> ManageCategoriesScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                    "history" -> HistoryScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                }
                 }
             }
         }
@@ -1363,6 +1381,134 @@ fun DashboardShimmerScreen() {
                                 .shimmerEffect()
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun SplashScreenPreview() {
+    MyApplicationTheme {
+        SplashScreen(isReady = false, onFinish = {})
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun DashboardShimmerScreenPreview() {
+    MyApplicationTheme {
+        DashboardShimmerScreen()
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun TelegramJoinDialogPreview() {
+    MyApplicationTheme {
+        TelegramJoinDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun AppUpdateDialogPreview() {
+    MyApplicationTheme {
+        AppUpdateDialog(
+            updateInfo = AppUpdateInfo(
+                latestVersionName = "v1.4.2",
+                latestVersionCode = 42,
+                changelog = "- Added live TV streaming support\n- Improved playback stability\n- Performance enhancements",
+                downloadUrl = "https://example.com/download.apk",
+                isForceUpdate = false
+            ),
+            isDownloading = false,
+            progress = 0,
+            statusText = "",
+            onUpdateClick = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun NavigationBarPreview() {
+    MyApplicationTheme {
+        var selectedTab by remember { mutableStateOf("home") }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(16.dp, RoundedCornerShape(28.dp)),
+                shape = RoundedCornerShape(28.dp),
+                color = ObsidianCard,
+                tonalElevation = 12.dp,
+                border = BorderStroke(1.dp, Color(0xFF2E2E38).copy(alpha = 0.6f))
+            ) {
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    tonalElevation = 0.dp,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == "home",
+                        onClick = { selectedTab = "home" },
+                        icon = { Icon(if (selectedTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
+                        label = { Text("Home", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "search",
+                        onClick = { selectedTab = "search" },
+                        icon = { Icon(if (selectedTab == "search") Icons.Filled.Search else Icons.Outlined.Search, contentDescription = "Search") },
+                        label = { Text("Search", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "livetv",
+                        onClick = { selectedTab = "livetv" },
+                        icon = { Icon(if (selectedTab == "livetv") Icons.Filled.LiveTv else Icons.Outlined.LiveTv, contentDescription = "Live TV") },
+                        label = { Text("Live TV", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "download",
+                        onClick = { selectedTab = "download" },
+                        icon = { Icon(if (selectedTab == "download") Icons.Filled.Download else Icons.Outlined.Download, contentDescription = "Download") },
+                        label = { Text("Download", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
                 }
             }
         }
