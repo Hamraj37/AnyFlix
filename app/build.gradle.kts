@@ -18,8 +18,8 @@ android {
     applicationId = "com.anyflix.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 15
-    versionName = "4.10"
+    versionCode = 1
+    versionName = "1.0.0"
   }
 
   val keystorePropertiesFile = rootProject.file("local.properties")

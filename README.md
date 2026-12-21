@@ -9,14 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/solo12345689/AnyFlix/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Latest-E50914.svg?style=for-the-badge&logo=android&logoColor=white" alt="Download AnyFlix APK"/></a>
+  <a href="https://github.com/Hamraj37/AnyFlix/releases/latest"><img src="https://img.shields.io/badge/Download_APK-Latest-E50914.svg?style=for-the-badge&logo=android&logoColor=white" alt="Download AnyFlix APK"/></a>
   <a href="https://anyflix.pages.dev/"><img src="https://img.shields.io/badge/Official_Website-anyflix.pages.dev-1E88E5.svg?style=for-the-badge&logo=googlechrome&logoColor=white" alt="AnyFlix Official Website"/></a>
   <a href="https://t.me/AnyFlixOfficial"><img src="https://img.shields.io/badge/Telegram-@AnyFlixOfficial-26A5E4.svg?style=for-the-badge&logo=telegram&logoColor=white" alt="Join AnyFlix Telegram"/></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/solo12345689/AnyFlix/releases"><img src="https://img.shields.io/github/v/release/solo12345689/AnyFlix?label=Version&color=red&style=for-the-badge&logo=android" alt="Latest Version"/></a>
-  <a href="https://github.com/solo12345689/AnyFlix"><img src="https://img.shields.io/badge/Kotlin-2.0-blue.svg?style=for-the-badge&logo=kotlin" alt="Kotlin"/></a>
+  <a href="https://github.com/Hamraj37/AnyFlix/releases"><img src="https://img.shields.io/github/v/release/Hamraj37/AnyFlix?label=Version&color=red&style=for-the-badge&logo=android" alt="Latest Version"/></a>
+  <a href="https://github.com/Hamraj37/AnyFlix"><img src="https://img.shields.io/badge/Kotlin-2.0-blue.svg?style=for-the-badge&logo=kotlin" alt="Kotlin"/></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-green.svg?style=for-the-badge&logo=jetpackcompose" alt="Compose"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License"/></a>
 </p>
@@ -27,7 +27,7 @@
 
 > [!WARNING]
 > **Official Sources & Security Notice:**
-> **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)**, our official GitHub repository (`github.com/solo12345689/AnyFlix`), and our official Telegram channel (**[@AnyFlixOfficial](https://t.me/AnyFlixOfficial)**) are the **only official sources** for AnyFlix. APKs downloaded from any other third-party website or mirror may be modified and could contain **viruses or malware**. Always download directly from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)**, our [GitHub Releases](https://github.com/solo12345689/AnyFlix/releases/latest), or **[@AnyFlixOfficial](https://t.me/AnyFlixOfficial)**.
+> **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)**, our official GitHub repository (`github.com/Hamraj37/AnyFlix`), and our official Telegram channel (**[@AnyFlixOfficial](https://t.me/AnyFlixOfficial)**) are the **only official sources** for AnyFlix. APKs downloaded from any other third-party website or mirror may be modified and could contain **viruses or malware**. Always download directly from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)**, our [GitHub Releases](https://github.com/Hamraj37/AnyFlix/releases/latest), or **[@AnyFlixOfficial](https://t.me/AnyFlixOfficial)**.
 
 ---
 
@@ -93,7 +93,7 @@
 
 ## 🚀 Setup & Installation
 
-1. Download the official APK from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)** or the [GitHub Releases](https://github.com/solo12345689/AnyFlix/releases/latest) page.
+1. Download the official APK from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)** or the [GitHub Releases](https://github.com/Hamraj37/AnyFlix/releases/latest) page.
 2. Enable *"Install from unknown sources"* in your Android device settings if prompted.
 3. Open the app and enjoy!
 
@@ -107,7 +107,7 @@
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/solo12345689/AnyFlix.git
+git clone https://github.com/Hamraj37/AnyFlix.git
 cd AnyFlix
 ```
 
@@ -124,12 +124,12 @@ The generated APK will be at:
 `app/build/outputs/apk/debug/app-debug.apk`
 
 ### 3. Generate Release APK
-1. Create a `key.properties` file in the root directory with your keystore details:
+1. Create a `local.properties` file in the root directory with your keystore details:
    ```properties
-   storeFile=release-key.jks
-   storePassword=YOUR_STORE_PASSWORD
-   keyAlias=YOUR_KEY_ALIAS
-   keyPassword=YOUR_KEY_PASSWORD
+   KEYSTORE_PASSWORD=YOUR_STORE_PASSWORD
+   KEY_ALIAS=YOUR_KEY_ALIAS
+   KEY_PASSWORD=YOUR_KEY_PASSWORD
+   KEYSTORE_BASE64=YOUR_BASE64_KEYSTORE
    ```
 2. Run the release build:
    * **Windows:**
@@ -147,11 +147,11 @@ The signed release APK will be at:
 
 ## 📊 Star History
 
-<a href="https://www.star-history.com/?repos=solo12345689%2FAnyFlix&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=Hamraj37%2FAnyFlix&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=solo12345689/AnyFlix&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=solo12345689/AnyFlix&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=solo12345689/AnyFlix&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Hamraj37/AnyFlix&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Hamraj37/AnyFlix&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Hamraj37/AnyFlix&type=date&legend=top-left" />
  </picture>
 </a>
 
@@ -160,10 +160,10 @@ The signed release APK will be at:
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).  
-You are free to use, fork, and modify this project, provided that proper credit and copyright notice to the original creator (**solo12345689**) are included in all copies or substantial portions of the software.
+You are free to use, fork, and modify this project, provided that proper credit and copyright notice to the original creator (**Hamraj37**) are included in all copies or substantial portions of the software.
 
 ---
 
 <p align="center">
-  Made with ❤️ by <a href="https://github.com/solo12345689">solo12345689</a>
+  Made with ❤️ by <a href="https://github.com/Hamraj37">Hamraj37</a>
 </p>
