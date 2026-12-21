@@ -1001,7 +1001,13 @@ fun MainContent(viewModel: MovieViewModel) {
         }
 
         // Floating Navigation Bar (Dock / FAB style)
-        if (!showMusicShell && viewModel.playInfo == null && viewModel.playingDownloadedFile == null && !viewModel.isLiveTvPlaying) {
+        val showNavBar = !showMusicShell &&
+            viewModel.playInfo == null &&
+            viewModel.playingDownloadedFile == null &&
+            !viewModel.isLiveTvPlaying &&
+            (activeTab == "home" || activeTab == "livetv" || activeTab == "download" || activeTab == "settings")
+
+        if (showNavBar) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
