@@ -195,6 +195,7 @@ fun SearchScreen(viewModel: MovieViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
             .padding(16.dp)
     ) {
         OutlinedTextField(
