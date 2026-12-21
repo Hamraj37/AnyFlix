@@ -790,6 +790,7 @@ fun DownloadScreen(viewModel: MovieViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
     ) {
         if (!isScanLoaded && downloadedFiles.isEmpty() && activeDownloads.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

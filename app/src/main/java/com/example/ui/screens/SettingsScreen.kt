@@ -72,6 +72,7 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
         if (viewModel.isLoggedIn || !showLoginForm) {
