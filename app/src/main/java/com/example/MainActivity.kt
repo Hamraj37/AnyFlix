@@ -107,10 +107,7 @@ class MainActivity : AppCompatActivity() {
             .build()
         coil.Coil.setImageLoader(imageLoader)
 
-        enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.parseColor("#0D0D11"))
-        )
+        enableEdgeToEdge()
         setContent {
             MyApplicationTheme {
                 MovieBoxApp(viewModel = viewModel)

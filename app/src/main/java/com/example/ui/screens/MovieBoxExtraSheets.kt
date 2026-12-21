@@ -347,8 +347,9 @@ private fun OptimizedSectionImage(
     val optimalUrl = remember(url, targetWidth) {
         com.example.util.ImageOptimizer.getOptimalUrl(url, targetWidth)
     }
-    val hueColor = remember(averageHue) {
-        com.example.util.ImageOptimizer.parseAverageHue(averageHue, ObsidianCard)
+    val fallbackCardColor = ObsidianCard
+    val hueColor = remember(averageHue, fallbackCardColor) {
+        com.example.util.ImageOptimizer.parseAverageHue(averageHue, fallbackCardColor)
     }
     val placeholderPainter = remember(blurHash, hueColor) {
         com.example.util.ImageOptimizer.getBlurHashPainter(blurHash, 20, 20) ?: ColorPainter(hueColor)
