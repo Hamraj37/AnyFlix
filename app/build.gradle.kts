@@ -26,9 +26,11 @@ android {
   val keystoreProperties = Properties()
   if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-    val base64Keystore = keystoreProperties.getProperty("KEYSTORE_BASE64")
-    if (!base64Keystore.isNullOrBlank()) {
-      val jksFile = file("release-key.jks")
+  }
+  val base64Keystore = keystoreProperties.getProperty("KEYSTORE_BASE64") ?: System.getenv("KEYSTORE_BASE64")
+  if (!base64Keystore.isNullOrBlank()) {
+    val jksFile = file("release-key.jks")
+    if (!jksFile.exists()) {
       try {
         val decoderMethod = Class.forName("java.util.Base64").getMethod("getDecoder")
         val decoder = decoderMethod.invoke(null)
@@ -43,9 +45,18 @@ android {
 
   signingConfigs {
     create("release") {
-      val storePasswordVal = keystoreProperties.getProperty("KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("storePassword") ?: "android"
-      val keyAliasVal = keystoreProperties.getProperty("KEY_ALIAS") ?: keystoreProperties.getProperty("keyAlias") ?: "androiddebugkey"
-      val keyPasswordVal = keystoreProperties.getProperty("KEY_PASSWORD") ?: keystoreProperties.getProperty("keyPassword") ?: "android"
+      val storePasswordVal = keystoreProperties.getProperty("KEYSTORE_PASSWORD") 
+          ?: System.getenv("KEYSTORE_PASSWORD") 
+          ?: keystoreProperties.getProperty("storePassword") 
+          ?: "android"
+      val keyAliasVal = keystoreProperties.getProperty("KEY_ALIAS") 
+          ?: System.getenv("KEY_ALIAS") 
+          ?: keystoreProperties.getProperty("keyAlias") 
+          ?: "androiddebugkey"
+      val keyPasswordVal = keystoreProperties.getProperty("KEY_PASSWORD") 
+          ?: System.getenv("KEY_PASSWORD") 
+          ?: keystoreProperties.getProperty("keyPassword") 
+          ?: "android"
       val keyStorePath = keystoreProperties.getProperty("storeFile") ?: "release-key.jks"
       val resolvedFile = File(keyStorePath)
       storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
