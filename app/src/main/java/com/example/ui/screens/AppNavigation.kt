@@ -1002,7 +1002,7 @@ fun MainContent(viewModel: MovieViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
                     .navigationBarsPadding(),
                 contentAlignment = Alignment.Center
             ) {
@@ -1025,7 +1025,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 selected = activeTab == "home",
                                 onClick = { activeTab = "home" },
                                 icon = { Icon(if (activeTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
-                                label = { Text("Home", fontSize = 11.sp) },
+                                label = { Text("Home", fontSize = 10.sp, maxLines = 1, softWrap = false) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
@@ -1039,7 +1039,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 selected = activeTab == "search",
                                 onClick = { activeTab = "search" },
                                 icon = { Icon(if (activeTab == "search") Icons.Filled.Search else Icons.Outlined.Search, contentDescription = "Search") },
-                                label = { Text("Search", fontSize = 11.sp) },
+                                label = { Text("Search", fontSize = 10.sp, maxLines = 1, softWrap = false) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
@@ -1053,7 +1053,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 selected = activeTab == "livetv",
                                 onClick = { activeTab = "livetv" },
                                 icon = { Icon(if (activeTab == "livetv") Icons.Filled.LiveTv else Icons.Outlined.LiveTv, contentDescription = "Live TV") },
-                                label = { Text("Live TV", fontSize = 11.sp) },
+                                label = { Text("Live TV", fontSize = 10.sp, maxLines = 1, softWrap = false) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
@@ -1069,7 +1069,7 @@ fun MainContent(viewModel: MovieViewModel) {
                             selected = activeTab == "download",
                             onClick = { activeTab = "download" },
                             icon = { Icon(if (activeTab == "download") Icons.Filled.Download else Icons.Outlined.Download, contentDescription = "Download") },
-                            label = { Text("Download", fontSize = 11.sp) },
+                            label = { Text("Download", fontSize = 10.sp, maxLines = 1, softWrap = false) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = CinematicRed,
                                 selectedTextColor = CinematicRed,
@@ -1085,7 +1085,7 @@ fun MainContent(viewModel: MovieViewModel) {
                                 selected = activeTab == "settings",
                                 onClick = { activeTab = "settings" },
                                 icon = { Icon(if (activeTab == "settings") Icons.Filled.Settings else Icons.Outlined.Settings, contentDescription = "Settings") },
-                                label = { Text("Settings", fontSize = 11.sp) },
+                                label = { Text("Settings", fontSize = 10.sp, maxLines = 1, softWrap = false) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CinematicRed,
                                     selectedTextColor = CinematicRed,
