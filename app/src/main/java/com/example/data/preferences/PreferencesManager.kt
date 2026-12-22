@@ -287,4 +287,22 @@ class PreferencesManager(context: Context) {
         }
         editor.apply()
     }
+
+    var lastPreferredAudioLanguage: String
+        get() = prefs.getString("last_preferred_audio_language", "") ?: ""
+        set(value) = prefs.edit().putString("last_preferred_audio_language", value).apply()
+
+    fun getSavedResourceForSubject(subjectId: String): String? {
+        val cleanId = subjectId.removePrefix("anifam_").removePrefix("moviebox_").removePrefix("castle_").removePrefix("mxplayer_").removePrefix("pikashow_")
+        return prefs.getString("saved_resource_$cleanId", null) ?: prefs.getString("saved_resource_$subjectId", null)
+    }
+
+    fun saveResourceForSubject(subjectId: String, resourceNameOrId: String) {
+        val cleanId = subjectId.removePrefix("anifam_").removePrefix("moviebox_").removePrefix("castle_").removePrefix("mxplayer_").removePrefix("pikashow_")
+        prefs.edit()
+            .putString("saved_resource_$cleanId", resourceNameOrId)
+            .putString("saved_resource_$subjectId", resourceNameOrId)
+            .putString("last_preferred_audio_language", resourceNameOrId)
+            .apply()
+    }
 }

@@ -1417,6 +1417,33 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
 
     fun searchMovies(query: String, immediate: Boolean = false) = homeViewModel.searchMovies(query, immediate)
     fun loadMoreSearchResults() = homeViewModel.loadMoreSearchResults()
+    private fun resolvePreferredResource(subjectName: String, detectors: List<com.example.data.model.ResourceDetector>, subjectId: String): com.example.data.model.ResourceDetector? {
+        if (detectors.isEmpty()) return null
+        val cleanId = subjectId.removePrefix("anifam_").removePrefix("moviebox_").removePrefix("castle_").removePrefix("mxplayer_").removePrefix("pikashow_")
+        val savedResName = prefs.getSavedResourceForSubject(subjectId) ?: prefs.getSavedResourceForSubject(cleanId)
+        val preferredGlobalLang = prefs.lastPreferredAudioLanguage
+
+        val savedMatch = if (!savedResName.isNullOrEmpty()) {
+            detectors.find { it.name.equals(savedResName, ignoreCase = true) || it.resourceId.equals(savedResName, ignoreCase = true) }
+                ?: detectors.find { it.name.contains(savedResName, ignoreCase = true) || savedResName.contains(it.name, ignoreCase = true) }
+        } else null
+
+        val globalMatch = if (savedMatch == null && preferredGlobalLang.isNotEmpty()) {
+            detectors.find { it.name.equals(preferredGlobalLang, ignoreCase = true) || it.resourceId.equals(preferredGlobalLang, ignoreCase = true) }
+                ?: detectors.find { it.name.contains(preferredGlobalLang, ignoreCase = true) || preferredGlobalLang.contains(it.name, ignoreCase = true) }
+        } else null
+
+        val titleMatch = if (savedMatch == null && globalMatch == null) {
+            detectors.find { detector ->
+                val match = Regex("\\[(.*?)\\]|\\((.*?)\\)").find(subjectName)
+                val extracted = match?.groupValues?.find { v -> v.isNotEmpty() && v != match.value } ?: ""
+                extracted.isNotEmpty() && detector.name.contains(extracted, ignoreCase = true)
+            }
+        } else null
+
+        return savedMatch ?: globalMatch ?: titleMatch ?: detectors.firstOrNull()
+    }
+
     private fun setupSubjectWithDetail(detail: MovieSubject) {
         selectedSubject = detail
         originalSubjectDetail = detail
@@ -1425,11 +1452,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
             selectedSeason = activeEpSeason
         }
         
-        val autoMatch = detail.resourceDetectors.find { detector ->
-            val titleMatch = Regex("\\[(.*?)\\]|\\((.*?)\\)").find(detail.name)
-            val extractedLang = titleMatch?.groupValues?.find { v -> v.isNotEmpty() && v != titleMatch.value } ?: ""
-            extractedLang.isNotEmpty() && detector.name.contains(extractedLang, ignoreCase = true)
-        } ?: detail.resourceDetectors.firstOrNull()
+        val autoMatch = resolvePreferredResource(detail.name, detail.resourceDetectors, detail.id)
         selectedResource = autoMatch
 
         if (!isAniFam && autoMatch != null && autoMatch.resourceId.startsWith("dub_")) {
@@ -1521,11 +1544,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
             originalSubjectDetail = subject
             val initialSeasons = if (subject.isTvShow) (1..subject.totalSeasons).toList() else emptyList()
             seasonsList = if (maxSeasonLimitConstraint != null) initialSeasons.filter { it <= maxSeasonLimitConstraint!! } else initialSeasons
-            val autoMatch = subject.resourceDetectors.find { detector ->
-                val titleMatch = Regex("\\[(.*?)\\]|\\((.*?)\\)").find(subject.name)
-                val extractedLang = titleMatch?.groupValues?.find { v -> v.isNotEmpty() && v != titleMatch.value } ?: ""
-                extractedLang.isNotEmpty() && detector.name.contains(extractedLang, ignoreCase = true)
-            } ?: subject.resourceDetectors.firstOrNull()
+            val autoMatch = resolvePreferredResource(subject.name, subject.resourceDetectors, subject.id)
             selectedResource = autoMatch
         }
         
@@ -1984,10 +2003,13 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectLanguageResource(resource: com.example.data.model.ResourceDetector) {
         selectedResource = resource
+        val originalSubject = originalSubjectDetail ?: selectedSubject ?: return
+        prefs.saveResourceForSubject(originalSubject.id, resource.name)
+        prefs.saveResourceForSubject(resource.resourceId, resource.name)
+
         if ((isMxPlayer || selectedSubject?.id?.startsWith("mxplayer_") == true) && resource.resourceId.startsWith("mx_audio_")) {
             return
         }
-        val originalSubject = originalSubjectDetail ?: selectedSubject ?: return
         isPlaybackLoading = true
         selectedStream = null
         if (playInfo == null) {
