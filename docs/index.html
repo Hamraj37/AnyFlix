@@ -133,6 +133,23 @@
             margin: 0 auto;
         }
 
+        .hero-logo-wrapper {
+            margin-bottom: 24px;
+        }
+
+        .hero-logo-img {
+            width: 108px;
+            height: 108px;
+            border-radius: 28px;
+            object-fit: cover;
+            box-shadow: 0 12px 36px rgba(229, 9, 20, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.12);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-logo-img:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
         .hero-badge {
             display: inline-flex;
             align-items: center;
@@ -414,21 +431,11 @@
         /* Mobile Responsive Enhancements */
         @media (max-width: 768px) {
             nav {
-                padding: 14px 16px;
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-
-            .nav-links {
-                gap: 12px;
-            }
-
-            .nav-links a:not(.btn-nav) {
-                display: none;
+                display: none !important;
             }
 
             .hero {
-                padding: 40px 16px 36px;
+                padding: 60px 16px 36px;
             }
 
             .hero-badge {
@@ -521,12 +528,15 @@
             <a href="#providers">Providers</a>
             <a href="#install">Install</a>
             <a href="https://t.me/AnyFlixOfficial" target="_blank"><i class="fa-brands fa-telegram"></i> Telegram</a>
-            <a href="https://github.com/anyflix/anyflix/releases/latest/download/app-debug.apk" class="btn-nav"><i class="fa-solid fa-download"></i> Download</a>
+            <a href="https://github.com/Hamraj37/AnyFlix/releases/latest/download/app-release.apk" class="btn-nav"><i class="fa-solid fa-download"></i> Download</a>
         </div>
     </nav>
 
     <!-- Hero Header -->
     <section class="hero">
+        <div class="hero-logo-wrapper">
+            <img src="ic_launcher.jpg" alt="AnyFlix App Logo" class="hero-logo-img">
+        </div>
         <div class="hero-badge">
             <i class="fa-solid fa-shield-halved"></i> 100% Free • Zero Ads • Monet Dynamic Theme
         </div>
@@ -534,14 +544,14 @@
         <p>AnyFlix is the ultimate all-in-one Android streaming application. Enjoy ultra-fast HLS video playback, multi-provider search, Watch Together anime parties, and direct downloads with no ad interruptions.</p>
 
         <div class="cta-group">
-            <a href="https://github.com/anyflix/anyflix/releases/latest/download/app-debug.apk" class="btn-download">
+            <a href="https://github.com/Hamraj37/AnyFlix/releases/latest/download/app-release.apk" class="btn-download">
                 <i class="fa-brands fa-android"></i>
-                <span>Download AnyFlix APK v4.8</span>
+                <span>Download AnyFlix APK</span>
             </a>
             <div class="download-meta">
                 <span><i class="fa-solid fa-mobile-screen"></i> Android 7.0+</span>
-                <span><i class="fa-solid fa-box-archive"></i> 28.5 MB</span>
-                <span><i class="fa-solid fa-circle-check"></i> Latest Build</span>
+                <span><i class="fa-solid fa-circle-check"></i> Always Latest Release</span>
+                <span><i class="fa-brands fa-github"></i> <a href="https://github.com/Hamraj37/AnyFlix/releases/latest" style="color: var(--text-secondary); text-decoration: underline;" target="_blank">All Releases</a></span>
             </div>
         </div>
     </section>
@@ -651,7 +661,7 @@
     <footer>
         <div class="footer-socials">
             <a href="https://t.me/AnyFlixOfficial" target="_blank" title="Telegram Channel"><i class="fa-brands fa-telegram"></i></a>
-            <a href="https://github.com/anyflix/anyflix" target="_blank" title="GitHub Repository"><i class="fa-brands fa-github"></i></a>
+            <a href="https://github.com/Hamraj37/AnyFlix" target="_blank" title="GitHub Repository"><i class="fa-brands fa-github"></i></a>
         </div>
         <p>&copy; 2026 AnyFlix Project. Open Source & Media Aggregation App for Android.</p>
     </footer>
