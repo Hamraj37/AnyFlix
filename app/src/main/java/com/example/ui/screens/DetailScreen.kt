@@ -410,64 +410,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Action buttons
-                    if (!subject.isTvShow && !viewModel.isLoadingEpisodes) {
-                        Button(
-                            onClick = {
-                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
-                                    viewModel.showSupportDialog = true
-                                } else {
-                                    viewModel.selectMovieDirect()
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = CinematicRed),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp)
-                                .testTag("play_movie_button"),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = "Play")
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Stream Movie in High Definition", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        OutlinedButton(
-                            onClick = {
-                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
-                                    viewModel.showSupportDialog = true
-                                } else {
-                                    openDownloadSheet(null)
-                                }
-                            },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = ObsidianCard,
-                                contentColor = TextPrimary
-                            ),
-                            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.25f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp)
-                                .testTag("download_movie_button"),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            if (isPreparingDownload) {
-                                CircularProgressIndicator(
-                                    color = TextPrimary,
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Loading options...", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            } else {
-                                Icon(Icons.Filled.Download, contentDescription = "Download Movie", tint = TextPrimary)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Download Movie", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            }
-                        }
-                    } else if (!viewModel.isAniFam) {
+                    if (subject.isTvShow && !viewModel.isAniFam) {
                         Text(
                             text = "Seasons",
                             fontSize = 18.sp,

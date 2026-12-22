@@ -112,6 +112,7 @@ fun SeekPreviewPopup(
     previewSource: Any? = null,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val density = androidx.compose.ui.platform.LocalDensity.current
     val previewWidthDp = 136.dp
     val previewHeightDp = 76.dp
@@ -120,34 +121,74 @@ fun SeekPreviewPopup(
     val timeBadgeWidthPx = with(density) { timeBadgeWidthDp.toPx() }
     var containerWidthPx by remember { mutableStateOf(0f) }
 
+    // Check if previewPlayer is actively ready and has valid video track
+    var isPreviewPlayerReady by remember(previewPlayer) { mutableStateOf(false) }
+    DisposableEffect(previewPlayer) {
+        val listener = object : androidx.media3.common.Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                isPreviewPlayerReady = (playbackState == androidx.media3.common.Player.STATE_READY || playbackState == androidx.media3.common.Player.STATE_BUFFERING) && (previewPlayer?.videoSize?.width ?: 0) > 0
+            }
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                isPreviewPlayerReady = (previewPlayer?.playbackState == androidx.media3.common.Player.STATE_READY || previewPlayer?.playbackState == androidx.media3.common.Player.STATE_BUFFERING) && videoSize.width > 0
+            }
+        }
+        previewPlayer?.addListener(listener)
+        if (previewPlayer != null) {
+            isPreviewPlayerReady = (previewPlayer.playbackState == androidx.media3.common.Player.STATE_READY || previewPlayer.playbackState == androidx.media3.common.Player.STATE_BUFFERING) && previewPlayer.videoSize.width > 0
+        }
+        onDispose {
+            previewPlayer?.removeListener(listener)
+        }
+    }
+
     // Live real-time seeking for preview player
     var lastSeekTriggerTime by remember { mutableStateOf(0L) }
     LaunchedEffect(seekMs, previewPlayer) {
         if (previewPlayer != null) {
             val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastSeekTriggerTime > 60L) {
+            if (now - lastSeekTriggerTime > 33L) {
                 lastSeekTriggerTime = now
                 previewPlayer.seekTo(seekMs)
             } else {
-                kotlinx.coroutines.delay(60L)
+                kotlinx.coroutines.delay(33L)
                 lastSeekTriggerTime = android.os.SystemClock.uptimeMillis()
                 previewPlayer.seekTo(seekMs)
             }
         }
     }
 
-    // Offline bitmap extraction fallback (for local File)
+    // Offline bitmap extraction fallback (for local File, Uri, or String path/URL)
     val retrieverState = produceState<android.media.MediaMetadataRetriever?>(initialValue = null, key1 = previewSource) {
         value = withContext(kotlinx.coroutines.Dispatchers.IO) {
             when (previewSource) {
                 is java.io.File -> {
                     if (previewSource.exists()) {
                         try {
-                            val r = android.media.MediaMetadataRetriever()
-                            r.setDataSource(previewSource.absolutePath)
-                            r
+                            android.media.MediaMetadataRetriever().apply {
+                                setDataSource(previewSource.absolutePath)
+                            }
                         } catch (_: Throwable) { null }
                     } else null
+                }
+                is String -> {
+                    if (previewSource.isNotBlank()) {
+                        try {
+                            android.media.MediaMetadataRetriever().apply {
+                                if (previewSource.startsWith("http://") || previewSource.startsWith("https://")) {
+                                    setDataSource(previewSource, HashMap<String, String>())
+                                } else {
+                                    setDataSource(previewSource)
+                                }
+                            }
+                        } catch (_: Throwable) { null }
+                    } else null
+                }
+                is android.net.Uri -> {
+                    try {
+                        android.media.MediaMetadataRetriever().apply {
+                            setDataSource(context, previewSource)
+                        }
+                    } catch (_: Throwable) { null }
                 }
                 else -> null
             }
@@ -174,16 +215,25 @@ fun SeekPreviewPopup(
                 withContext(kotlinx.coroutines.Dispatchers.IO) {
                     try {
                         val timeUs = maxOf(1000L, seekMs * 1000L)
-                        val bmp = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
-                            retriever.getScaledFrameAtTime(
-                                timeUs,
-                                android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
-                                280,
-                                158
-                            )
-                        } else {
-                            retriever.getFrameAtTime(timeUs, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                        var bmp = try {
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+                                retriever.getScaledFrameAtTime(
+                                    timeUs,
+                                    android.media.MediaMetadataRetriever.OPTION_CLOSEST,
+                                    280,
+                                    158
+                                )
+                            } else {
+                                retriever.getFrameAtTime(timeUs, android.media.MediaMetadataRetriever.OPTION_CLOSEST)
+                            }
+                        } catch (_: Throwable) { null }
+
+                        if (bmp == null) {
+                            bmp = try {
+                                retriever.getFrameAtTime(timeUs, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                            } catch (_: Throwable) { null }
                         }
+
                         if (bmp != null) {
                             frameCache.put(roundedBucket, bmp)
                             withContext(kotlinx.coroutines.Dispatchers.Main) {
@@ -206,7 +256,7 @@ fun SeekPreviewPopup(
     ) {
         val effectiveWidth = if (containerWidthPx > 0f) containerWidthPx else with(density) { 360.dp.toPx() }
         val thumbX = effectiveWidth * fraction.coerceIn(0f, 1f)
-        val hasPreview = (previewPlayer != null || previewBitmap != null)
+        val hasPreview = (isPreviewPlayerReady || previewBitmap != null)
         val popupWidthPx = if (hasPreview) previewWidthPx else timeBadgeWidthPx
         val halfWidth = popupWidthPx / 2f
         val rawX = thumbX - halfWidth
@@ -240,7 +290,7 @@ fun SeekPreviewPopup(
                         )
                     }
 
-                    if (previewPlayer != null) {
+                    if (previewPlayer != null && isPreviewPlayerReady) {
                         AndroidView(
                             factory = { ctx ->
                                 val view = android.view.LayoutInflater.from(ctx)
