@@ -19,6 +19,7 @@ import com.example.data.model.StreamItem
 import com.example.data.model.SubtitleItem
 import com.example.data.network.MovieBoxRetrofitClient
 import com.example.data.network.CastleNetworkClient
+import com.example.data.network.OttPlatform
 import com.example.data.preferences.PreferencesManager
 import com.example.data.repository.MovieRepository
 import kotlinx.coroutines.flow.*
@@ -141,6 +142,7 @@ class MovieViewModel(application: Application) : AndroidViewModel(application) {
         set(value) { homeViewModel.selectedCategoryTab = value }
 
     var selectedSubject by mutableStateOf<MovieSubject?>(null)
+    var selectedOttPlatform by mutableStateOf<OttPlatform?>(null)
     var originalSubjectDetail by mutableStateOf<MovieSubject?>(null)
     var maxSeasonLimitConstraint by mutableStateOf<Int?>(null)
     var selectedResource by mutableStateOf<com.example.data.model.ResourceDetector?>(null)

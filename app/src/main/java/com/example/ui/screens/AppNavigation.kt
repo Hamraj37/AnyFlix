@@ -871,6 +871,7 @@ fun MainContent(viewModel: MovieViewModel) {
             viewModel.playInfo == null &&
             viewModel.playingDownloadedFile == null &&
             !viewModel.isLiveTvPlaying &&
+            viewModel.selectedOttPlatform == null &&
             (activeTab == "home" || activeTab == "livetv" || activeTab == "download" || activeTab == "settings")
 
         if (showNavBar) {

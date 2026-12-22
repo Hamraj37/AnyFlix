@@ -77,7 +77,6 @@ fun HomeScreen(
     var filterSheetConfig by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
     var selectedCollectionItem by remember { mutableStateOf<Pair<CategorySection, MovieSubject>?>(null) }
     var selectedStaffItem by remember { mutableStateOf<MovieSubject?>(null) }
-    var selectedOttPlatform by remember { mutableStateOf<OttPlatform?>(null) }
 
     val validSections = remember(categorySections) {
         categorySections.filter { sec ->
@@ -127,11 +126,11 @@ fun HomeScreen(
             viewModel = viewModel,
             onBack = { selectedCatalogSection = null }
         )
-    } else if (selectedOttPlatform != null) {
+    } else if (viewModel.selectedOttPlatform != null) {
         OttHubScreen(
-            platform = selectedOttPlatform!!,
+            platform = viewModel.selectedOttPlatform!!,
             viewModel = viewModel,
-            onBack = { selectedOttPlatform = null }
+            onBack = { viewModel.selectedOttPlatform = null }
         )
     } else if (viewModel.isDashboardLoading || (viewModel.isCategoryLoading && bannerMovies.isEmpty() && validSections.isEmpty() && categoryMovies.isEmpty())) {
         DashboardShimmerScreen()
@@ -340,7 +339,7 @@ fun HomeScreen(
                     OttPlatformRow(
                         platforms = TmdbOttService.movieBoxPlatforms,
                         onPlatformClick = { platform ->
-                            selectedOttPlatform = platform
+                            viewModel.selectedOttPlatform = platform
                         }
                     )
                 }
@@ -349,7 +348,7 @@ fun HomeScreen(
                     OttPlatformRow(
                         platforms = TmdbOttService.castlePlatforms,
                         onPlatformClick = { platform ->
-                            selectedOttPlatform = platform
+                            viewModel.selectedOttPlatform = platform
                         }
                     )
                 }
