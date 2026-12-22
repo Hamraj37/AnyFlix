@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyFlix — Stream Movies, Series, Anime & Music for Android</title>
+    <meta name="description" content="Download AnyFlix APK for Android. Watch movies, series, anime, live TV and listen to music with zero ads, fast HLS streaming, and Material You Monet theme.">
+    <meta name="theme-color" content="#0B0E14">
+
+    <!-- Open Graph / Social Badges -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AnyFlix — Ultimate All-In-One Media Streaming App">
+    <meta property="og:description" content="Stream movies, series, anime & music on Android with zero ads, high-definition play, fast downloads & Watch Together rooms.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/anyflix/anyflix/main/app/src/main/res/drawable-nodpi/ic_popup_logo.png">
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* High-Contrast Material You Dynamic Theme Tokens */
+            --monet-bg: #0B0E14;
+            --monet-surface: #121620;
+            --monet-card: #181D29;
+            --monet-card-border: rgba(255, 255, 255, 0.08);
+            --monet-primary: #E50914;
+            --monet-primary-light: #FF2E38;
+            --monet-primary-hover: #C10710;
+            --monet-primary-container: rgba(229, 9, 20, 0.16);
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--monet-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 0%, rgba(229, 9, 20, 0.18), transparent 50%),
+                              radial-gradient(circle at 80% 25%, rgba(59, 130, 246, 0.06), transparent 40%);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 8%;
+            background: rgba(11, 14, 20, 0.88);
+            backdrop-filter: blur(16px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--monet-card-border);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 4px 18px rgba(229, 9, 20, 0.45);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--monet-primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .btn-nav {
+            background: var(--monet-primary);
+            color: #FFFFFF !important;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-weight: 700 !important;
+            transition: transform 0.2s ease, background-color 0.2s ease !important;
+            box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
+        }
+
+        .btn-nav:hover {
+            background: var(--monet-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 8% 60px;
+            text-align: center;
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(229, 9, 20, 0.15);
+            color: #FF5252;
+            padding: 6px 18px;
+            border-radius: 24px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            border: 1px solid rgba(229, 9, 20, 0.35);
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+            background: linear-gradient(180deg, #FFFFFF 30%, #F1F5F9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin: 0 auto 36px;
+        }
+
+        /* Download Button & Meta */
+        .cta-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #E50914 0%, #FF2E38 100%);
+            color: #FFFFFF;
+            padding: 16px 38px;
+            border-radius: 32px;
+            font-size: 18px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 10px 32px rgba(229, 9, 20, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 44px rgba(229, 9, 20, 0.65);
+        }
+
+        .btn-download i {
+            font-size: 22px;
+        }
+
+        .download-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .download-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Feature Grid */
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 48px;
+        }
+
+        .features {
+            padding: 60px 8%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--monet-card);
+            border: 1px solid var(--monet-card-border);
+            padding: 30px;
+            border-radius: 24px;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(229, 9, 20, 0.4);
+            box-shadow: 0 12px 36px rgba(229, 9, 20, 0.15);
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .icon-red { background: rgba(229, 9, 20, 0.16); color: #FF4D4D; }
+        .icon-green { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+        .icon-blue { background: rgba(59, 130, 246, 0.16); color: #60A5FA; }
+        .icon-purple { background: rgba(168, 85, 247, 0.16); color: #C084FC; }
+        .icon-amber { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
+        .icon-cyan { background: rgba(6, 182, 212, 0.16); color: #22D3EE; }
+
+        .card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Providers Banner */
+        .providers-section {
+            padding: 50px 8%;
+            background: var(--monet-surface);
+            border-y: 1px solid var(--monet-card-border);
+            text-align: center;
+        }
+
+        .providers-flex {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        .provider-chip {
+            background: var(--monet-card);
+            border: 1px solid var(--monet-card-border);
+            padding: 12px 26px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .provider-chip i {
+            color: var(--monet-primary);
+        }
+
+        /* How to Install */
+        .install-section {
+            padding: 80px 8%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 36px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--monet-card);
+            border: 1px solid var(--monet-card-border);
+            padding: 22px 26px;
+            border-radius: 20px;
+        }
+
+        .step-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(229, 9, 20, 0.16);
+            color: #FF4D4D;
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 8%;
+            background: #07090E;
+            border-top: 1px solid var(--monet-card-border);
+            text-align: center;
+        }
+
+        .footer-socials {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .footer-socials a {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--monet-card);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 18px;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .footer-socials a:hover {
+            background: var(--monet-primary);
+            transform: translateY(-2px);
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Mobile Responsive Enhancements */
+        @media (max-width: 768px) {
+            nav {
+                padding: 14px 16px;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a:not(.btn-nav) {
+                display: none;
+            }
+
+            .hero {
+                padding: 40px 16px 36px;
+            }
+
+            .hero-badge {
+                font-size: 11px;
+                padding: 5px 12px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+                letter-spacing: -1px;
+            }
+
+            .hero p {
+                font-size: 15px;
+                margin-bottom: 28px;
+            }
+
+            .btn-download {
+                width: 100%;
+                justify-content: center;
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+
+            .download-meta {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px 18px;
+                font-size: 12px;
+            }
+
+            .features, .install-section, .providers-section {
+                padding: 36px 16px;
+            }
+
+            .section-title {
+                font-size: 26px;
+            }
+
+            .section-subtitle {
+                font-size: 14px;
+                margin-bottom: 32px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .card {
+                padding: 20px;
+                border-radius: 18px;
+            }
+
+            .providers-flex {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .provider-chip {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 18px;
+            }
+
+            .step-item {
+                padding: 16px;
+                gap: 14px;
+                border-radius: 16px;
+            }
+
+            .step-num {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav>
+        <a href="#" class="logo-container">
+            <img src="ic_launcher.jpg" alt="AnyFlix Logo" class="logo-img">
+            <div class="logo-text">Any<span>Flix</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#providers">Providers</a>
+            <a href="#install">Install</a>
+            <a href="https://t.me/AnyFlixOfficial" target="_blank"><i class="fa-brands fa-telegram"></i> Telegram</a>
+            <a href="https://github.com/anyflix/anyflix/releases/latest/download/app-debug.apk" class="btn-nav"><i class="fa-solid fa-download"></i> Download</a>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <section class="hero">
+        <div class="hero-badge">
+            <i class="fa-solid fa-shield-halved"></i> 100% Free • Zero Ads • Monet Dynamic Theme
+        </div>
+        <h1>Stream Movies, TV Shows, Anime & Music</h1>
+        <p>AnyFlix is the ultimate all-in-one Android streaming application. Enjoy ultra-fast HLS video playback, multi-provider search, Watch Together anime parties, and direct downloads with no ad interruptions.</p>
+
+        <div class="cta-group">
+            <a href="https://github.com/anyflix/anyflix/releases/latest/download/app-debug.apk" class="btn-download">
+                <i class="fa-brands fa-android"></i>
+                <span>Download AnyFlix APK v4.8</span>
+            </a>
+            <div class="download-meta">
+                <span><i class="fa-solid fa-mobile-screen"></i> Android 7.0+</span>
+                <span><i class="fa-solid fa-box-archive"></i> 28.5 MB</span>
+                <span><i class="fa-solid fa-circle-check"></i> Latest Build</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Content Providers Banner -->
+    <section class="providers-section" id="providers">
+        <h2 class="section-title">4 Media Providers in 1 App</h2>
+        <p class="section-subtitle">Switch seamlessly between movie catalogs, anime portals, and music streaming.</p>
+
+        <div class="providers-flex">
+            <div class="provider-chip"><i class="fa-solid fa-film"></i> MovieBox (Movies & TV)</div>
+            <div class="provider-chip"><i class="fa-solid fa-dragon"></i> AniFam (Anime & W2G)</div>
+            <div class="provider-chip"><i class="fa-solid fa-clapperboard"></i> Castle (Global OTT)</div>
+            <div class="provider-chip"><i class="fa-solid fa-music"></i> YouTube Music</div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="features" id="features">
+        <h2 class="section-title">Why Choose AnyFlix?</h2>
+        <p class="section-subtitle">Designed for speed, high contrast readability, and zero playback lag.</p>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon icon-red"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Zero Ads & Instant Seek</h3>
+                <p>Enjoy uninterrupted streaming. Built-in LRU video caching and CLOSEST_SYNC frame preview ensure instant seeking without buffering spin.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon icon-green"><i class="fa-solid fa-users-viewfinder"></i></div>
+                <h3>Watch Together (W2G)</h3>
+                <p>Join live anime rooms with friends. Real-time host synchronization keeps everyone playing the exact same episode frame together.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon icon-blue"><i class="fa-solid fa-download"></i></div>
+                <h3>Universal Downloader</h3>
+                <p>Download movies and entire series with parallel multi-threading, custom storage dir support, and external SD card export.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon icon-purple"><i class="fa-solid fa-shield-virus"></i></div>
+                <h3>DNS over HTTPS (DoH)</h3>
+                <p>Integrated DoH DNS benchmark tester (Cloudflare, Google, AdGuard, Quad9) encrypts metadata and bypasses ISP throttling.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon icon-amber"><i class="fa-solid fa-tv"></i></div>
+                <h3>Cast to Smart TV</h3>
+                <p>Cast any video stream or audio track directly to Google Chromecast, Smart TVs, and Android TV devices with one tap.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon icon-cyan"><i class="fa-solid fa-palette"></i></div>
+                <h3>Material You Monet Theme</h3>
+                <p>Dynamic Monet theme adaptation automatically styles the UI, sheets, and dialogs using your device wallpaper colors.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Install -->
+    <section class="install-section" id="install">
+        <h2 class="section-title">How to Install AnyFlix</h2>
+        <p class="section-subtitle">Follow these quick steps to install the APK on your Android device.</p>
+
+        <div class="steps">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Download the APK</h4>
+                    <p>Click the "Download AnyFlix APK" button above to save the latest installer file to your phone.</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Allow Installation from Unknown Sources</h4>
+                    <p>If prompted by Android, enable "Allow from this source" in your browser or file manager settings.</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>Open and Enjoy</h4>
+                    <p>Tap "Install", open AnyFlix, pick your favorite provider, and start streaming instantly!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-socials">
+            <a href="https://t.me/AnyFlixOfficial" target="_blank" title="Telegram Channel"><i class="fa-brands fa-telegram"></i></a>
+            <a href="https://github.com/anyflix/anyflix" target="_blank" title="GitHub Repository"><i class="fa-brands fa-github"></i></a>
+        </div>
+        <p>&copy; 2026 AnyFlix Project. Open Source & Media Aggregation App for Android.</p>
+    </footer>
+
+</body>
+</html>
