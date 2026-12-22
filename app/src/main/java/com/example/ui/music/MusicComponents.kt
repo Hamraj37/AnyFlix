@@ -28,10 +28,14 @@ import com.example.data.local.MusicPlaylistEntity
 import com.example.data.local.MusicPlaylistTrackEntity
 import com.example.data.model.MusicTrack
 import com.example.music.MusicPlayerController
+import com.example.ui.theme.ObsidianCard
+import com.example.ui.theme.ObsidianDark
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
 
 val SpotifyGreen = Color(0xFF1DB954)
-val MusicSurfaceDark: Color @Composable get() = com.example.ui.theme.ObsidianDark
-val MusicCardDark: Color @Composable get() = com.example.ui.theme.ObsidianCard
+val MusicSurfaceDark: Color @Composable get() = ObsidianDark
+val MusicCardDark: Color @Composable get() = ObsidianCard
 const val ANYFLIX_DOWNLOAD_URL = "https://anyflix.pages.dev/"
 
 fun shareMusicTrack(context: android.content.Context, track: MusicTrack) {
@@ -81,7 +85,7 @@ fun MusicArtwork(
             Icon(
                 imageVector = Icons.Filled.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.75f),
+                tint = TextPrimary.copy(alpha = 0.75f),
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -105,7 +109,7 @@ fun MusicMiniPlayer(
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(com.example.ui.theme.ObsidianCard)
+            .background(ObsidianCard)
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -124,7 +128,7 @@ fun MusicMiniPlayer(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -132,7 +136,7 @@ fun MusicMiniPlayer(
                 )
                 Text(
                     text = track.artist,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = TextSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -142,14 +146,14 @@ fun MusicMiniPlayer(
                 Icon(
                     imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = "Like",
-                    tint = if (isLiked) SpotifyGreen else Color.White,
+                    tint = if (isLiked) SpotifyGreen else TextPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
             IconButton(onClick = onTogglePlay, modifier = Modifier.size(36.dp)) {
                 if (isBuffering) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = TextPrimary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(18.dp)
                     )
@@ -157,7 +161,7 @@ fun MusicMiniPlayer(
                     Icon(
                         imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = "Play/Pause",
-                        tint = Color.White,
+                        tint = TextPrimary,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -168,8 +172,8 @@ fun MusicMiniPlayer(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(2.dp),
-            color = Color.White,
-            trackColor = Color.White.copy(alpha = 0.2f)
+            color = TextPrimary,
+            trackColor = TextSecondary.copy(alpha = 0.2f)
         )
     }
 }
@@ -202,7 +206,7 @@ fun MusicTrackRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track.title,
-                color = if (isCurrent) SpotifyGreen else Color.White,
+                color = if (isCurrent) SpotifyGreen else TextPrimary,
                 fontSize = 15.sp,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
@@ -210,7 +214,7 @@ fun MusicTrackRow(
             )
             Text(
                 text = track.artist,
-                color = Color.White.copy(alpha = 0.65f),
+                color = TextSecondary,
                 fontSize = 13.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -221,33 +225,33 @@ fun MusicTrackRow(
                 Icon(
                     imageVector = Icons.Filled.MoreVert,
                     contentDescription = "More",
-                    tint = Color.White.copy(alpha = 0.7f)
+                    tint = TextSecondary
                 )
             }
             DropdownMenu(
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false },
-                containerColor = MusicCardDark
+                containerColor = ObsidianCard
             ) {
                 DropdownMenuItem(
-                    text = { Text("Add to playlist", color = Color.White) },
-                    leadingIcon = { Icon(Icons.Filled.PlaylistAdd, null, tint = Color.White) },
+                    text = { Text("Add to playlist", color = TextPrimary) },
+                    leadingIcon = { Icon(Icons.Filled.PlaylistAdd, null, tint = TextPrimary) },
                     onClick = {
                         menuExpanded = false
                         onAddToPlaylist(track)
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Play next", color = Color.White) },
-                    leadingIcon = { Icon(Icons.Filled.SkipNext, null, tint = Color.White) },
+                    text = { Text("Play next", color = TextPrimary) },
+                    leadingIcon = { Icon(Icons.Filled.SkipNext, null, tint = TextPrimary) },
                     onClick = {
                         menuExpanded = false
                         MusicPlayerController.playNext(context, track)
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Add to queue", color = Color.White) },
-                    leadingIcon = { Icon(Icons.Filled.QueueMusic, null, tint = Color.White) },
+                    text = { Text("Add to queue", color = TextPrimary) },
+                    leadingIcon = { Icon(Icons.Filled.QueueMusic, null, tint = TextPrimary) },
                     onClick = {
                         menuExpanded = false
                         MusicPlayerController.addToQueue(track)
@@ -264,8 +268,8 @@ fun MusicTrackRow(
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text("Share", color = Color.White) },
-                    leadingIcon = { Icon(Icons.Filled.Share, null, tint = Color.White) },
+                    text = { Text("Share", color = TextPrimary) },
+                    leadingIcon = { Icon(Icons.Filled.Share, null, tint = TextPrimary) },
                     onClick = {
                         menuExpanded = false
                         shareMusicTrack(context, track)
@@ -290,19 +294,19 @@ fun AddToPlaylistSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = com.example.ui.theme.ObsidianCard,
-        contentColor = com.example.ui.theme.TextPrimary
+        containerColor = ObsidianCard,
+        contentColor = TextPrimary
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             Text(
                 text = "Add to playlist",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = com.example.ui.theme.TextPrimary,
+                color = TextPrimary,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             ListItem(
-                headlineContent = { Text("New playlist", color = com.example.ui.theme.TextPrimary, fontWeight = FontWeight.SemiBold) },
+                headlineContent = { Text("New playlist", color = TextPrimary, fontWeight = FontWeight.SemiBold) },
                 leadingContent = {
                     Box(
                         modifier = Modifier
@@ -325,8 +329,8 @@ fun AddToPlaylistSheet(
                     val tracksInPl = allPlaylistTracks.filter { it.playlistId == pl.id }
                     val alreadyIn = tracksInPl.any { it.trackId == dbTrackId }
                     ListItem(
-                        headlineContent = { Text(pl.name, color = com.example.ui.theme.TextPrimary) },
-                        supportingContent = { Text("${tracksInPl.size} songs", color = com.example.ui.theme.TextSecondary) },
+                        headlineContent = { Text(pl.name, color = TextPrimary) },
+                        supportingContent = { Text("${tracksInPl.size} songs", color = TextSecondary) },
                         leadingContent = {
                             MusicArtwork(
                                 url = tracksInPl.firstOrNull()?.artworkUrl ?: "",
@@ -366,19 +370,19 @@ fun CreatePlaylistDialog(
     var name by remember { mutableStateOf(initialTitle) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = com.example.ui.theme.ObsidianCard,
-        title = { Text(dialogTitle, color = com.example.ui.theme.TextPrimary, fontWeight = FontWeight.Bold) },
+        containerColor = ObsidianCard,
+        title = { Text(dialogTitle, color = TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                placeholder = { Text("My Playlist", color = Color.White.copy(alpha = 0.4f)) },
+                placeholder = { Text("My Playlist", color = TextSecondary) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
                     focusedBorderColor = SpotifyGreen,
-                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                    unfocusedBorderColor = TextSecondary.copy(alpha = 0.3f)
                 )
             )
         },
@@ -392,7 +396,7 @@ fun CreatePlaylistDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color.White.copy(alpha = 0.7f))
+                Text("Cancel", color = TextSecondary)
             }
         }
     )

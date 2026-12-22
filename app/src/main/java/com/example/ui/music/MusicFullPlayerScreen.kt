@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.MusicTrack
 import com.example.music.MusicPlayerController
 import com.example.music.RepeatMode
+import com.example.ui.theme.ObsidianDark
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
 import kotlin.math.abs
 
 @Composable
@@ -79,7 +82,7 @@ fun MusicFullPlayerScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(tintColor, Color(0xFF141318), Color(0xFF0E0E12))
+                    colors = listOf(tintColor, ObsidianDark, ObsidianDark)
                 )
             )
             .statusBarsPadding()
@@ -100,19 +103,19 @@ fun MusicFullPlayerScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = onCollapse) {
-                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Collapse", tint = Color.White, modifier = Modifier.size(30.dp))
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Collapse", tint = TextPrimary, modifier = Modifier.size(30.dp))
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                         Text(
                             text = "PLAYING FROM",
-                            color = Color.White.copy(alpha = 0.65f),
+                            color = TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 1.sp
                         )
                         Text(
                             text = playingFrom,
-                            color = Color.White,
+                            color = TextPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -121,7 +124,7 @@ fun MusicFullPlayerScreen(
                     }
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Options", tint = Color.White)
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Options", tint = TextPrimary)
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
@@ -129,16 +132,16 @@ fun MusicFullPlayerScreen(
                             containerColor = MusicCardDark
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Add to playlist", color = Color.White) },
-                                leadingIcon = { Icon(Icons.Filled.PlaylistAdd, null, tint = Color.White) },
+                                text = { Text("Add to playlist", color = TextPrimary) },
+                                leadingIcon = { Icon(Icons.Filled.PlaylistAdd, null, tint = TextPrimary) },
                                 onClick = {
                                     menuExpanded = false
                                     onAddToPlaylist(current)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Share", color = Color.White) },
-                                leadingIcon = { Icon(Icons.Filled.Share, null, tint = Color.White) },
+                                text = { Text("Share", color = TextPrimary) },
+                                leadingIcon = { Icon(Icons.Filled.Share, null, tint = TextPrimary) },
                                 onClick = {
                                     menuExpanded = false
                                     shareMusicTrack(context, current)
@@ -179,7 +182,7 @@ fun MusicFullPlayerScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = current.title,
-                            color = Color.White,
+                            color = TextPrimary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -188,7 +191,7 @@ fun MusicFullPlayerScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = current.artist,
-                            color = Color.White.copy(alpha = 0.72f),
+                            color = TextSecondary,
                             fontSize = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -198,7 +201,7 @@ fun MusicFullPlayerScreen(
                         Icon(
                             imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = "Like",
-                            tint = if (isLiked) SpotifyGreen else Color.White,
+                            tint = if (isLiked) SpotifyGreen else TextPrimary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -256,7 +259,7 @@ fun MusicFullPlayerScreen(
                                 .fillMaxWidth()
                                 .height(4.dp)
                                 .clip(RoundedCornerShape(2.dp))
-                                .background(Color.White.copy(alpha = 0.25f))
+                                .background(TextSecondary.copy(alpha = 0.25f))
                         )
                         // Active track
                         Box(
@@ -285,12 +288,12 @@ fun MusicFullPlayerScreen(
                     ) {
                         Text(
                             text = formatDurationMs(if (draggingPos != null) (draggingPos!! * safeDuration).toLong() else positionMs),
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = TextSecondary,
                             fontSize = 12.sp
                         )
                         Text(
                             text = formatDurationMs(durationMs),
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = TextSecondary,
                             fontSize = 12.sp
                         )
                     }
@@ -310,46 +313,46 @@ fun MusicFullPlayerScreen(
                         Icon(
                             imageVector = Icons.Filled.Shuffle,
                             contentDescription = "Shuffle",
-                            tint = if (shuffleEnabled) SpotifyGreen else Color.White.copy(alpha = 0.75f),
+                            tint = if (shuffleEnabled) SpotifyGreen else TextSecondary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
                     IconButton(onClick = { MusicPlayerController.skipPrevious(context) }) {
-                        Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(34.dp))
+                        Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous", tint = TextPrimary, modifier = Modifier.size(34.dp))
                     }
                     IconButton(onClick = { MusicPlayerController.seekBy(-10_000L) }) {
-                        Icon(Icons.Filled.Replay10, contentDescription = "Rewind 10s", tint = Color.White, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Filled.Replay10, contentDescription = "Rewind 10s", tint = TextPrimary, modifier = Modifier.size(28.dp))
                     }
                     Box(
                         modifier = Modifier
                             .size(66.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(TextPrimary)
                             .clickable { MusicPlayerController.togglePlayPause(context) },
                         contentAlignment = Alignment.Center
                     ) {
                         if (isBuffering) {
-                            CircularProgressIndicator(color = Color.Black, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+                            CircularProgressIndicator(color = ObsidianDark, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
                         } else {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = "Play/Pause",
-                                tint = Color.Black,
+                                tint = ObsidianDark,
                                 modifier = Modifier.size(36.dp)
                             )
                         }
                     }
                     IconButton(onClick = { MusicPlayerController.seekBy(10_000L) }) {
-                        Icon(Icons.Filled.Forward10, contentDescription = "Forward 10s", tint = Color.White, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Filled.Forward10, contentDescription = "Forward 10s", tint = TextPrimary, modifier = Modifier.size(28.dp))
                     }
                     IconButton(onClick = { MusicPlayerController.skipNext(context) }) {
-                        Icon(Icons.Filled.SkipNext, contentDescription = "Next", tint = Color.White, modifier = Modifier.size(34.dp))
+                        Icon(Icons.Filled.SkipNext, contentDescription = "Next", tint = TextPrimary, modifier = Modifier.size(34.dp))
                     }
                     IconButton(onClick = { MusicPlayerController.cycleRepeatMode() }) {
                         Icon(
                             imageVector = if (repeatMode == RepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
                             contentDescription = "Repeat",
-                            tint = if (repeatMode != RepeatMode.OFF) SpotifyGreen else Color.White.copy(alpha = 0.75f),
+                            tint = if (repeatMode != RepeatMode.OFF) SpotifyGreen else TextSecondary,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -371,14 +374,14 @@ fun MusicFullPlayerScreen(
                         } catch (_: Exception) {
                         }
                     }) {
-                        Icon(Icons.Filled.Devices, contentDescription = "Devices", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(22.dp))
+                        Icon(Icons.Filled.Devices, contentDescription = "Devices", tint = TextSecondary, modifier = Modifier.size(22.dp))
                     }
                     Row {
                         IconButton(onClick = { shareMusicTrack(context, current) }) {
-                            Icon(Icons.Filled.Share, contentDescription = "Share", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(20.dp))
+                            Icon(Icons.Filled.Share, contentDescription = "Share", tint = TextSecondary, modifier = Modifier.size(20.dp))
                         }
                         IconButton(onClick = { onAddToPlaylist(current) }) {
-                            Icon(Icons.Filled.PlaylistAdd, contentDescription = "Add to playlist", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(22.dp))
+                            Icon(Icons.Filled.PlaylistAdd, contentDescription = "Add to playlist", tint = TextSecondary, modifier = Modifier.size(22.dp))
                         }
                     }
                 }
@@ -399,7 +402,7 @@ fun MusicFullPlayerScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Lyrics", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Lyrics", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         if (lyrics != null) {
                             Box(
                                 modifier = Modifier
@@ -410,7 +413,7 @@ fun MusicFullPlayerScreen(
                             ) {
                                 Text(
                                     text = if (lyricsExpanded) "Show less" else "Show more",
-                                    color = Color.White,
+                                    color = TextPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -420,10 +423,10 @@ fun MusicFullPlayerScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     when {
                         isLyricsLoading -> {
-                            Text("Looking for lyrics...", color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
+                            Text("Looking for lyrics...", color = TextSecondary, fontSize = 15.sp)
                         }
                         lyrics == null -> {
-                            Text("No lyrics available for this track.", color = Color.White.copy(alpha = 0.65f), fontSize = 14.sp)
+                            Text("No lyrics available for this track.", color = TextSecondary, fontSize = 14.sp)
                         }
                         lyrics!!.syncedLines.isNotEmpty() -> {
                             val allLines = lyrics!!.syncedLines
@@ -437,7 +440,7 @@ fun MusicFullPlayerScreen(
                                 val isCurrentLine = line == allLines.getOrNull(activeIdx)
                                 Text(
                                     text = line.text,
-                                    color = if (isCurrentLine) Color.White else Color.White.copy(alpha = 0.58f),
+                                    color = if (isCurrentLine) TextPrimary else TextSecondary,
                                     fontSize = 17.sp,
                                     fontWeight = if (isCurrentLine) FontWeight.Bold else FontWeight.SemiBold,
                                     modifier = Modifier
@@ -455,7 +458,7 @@ fun MusicFullPlayerScreen(
                             }
                             Text(
                                 text = textToShow,
-                                color = Color.White.copy(alpha = 0.9f),
+                                color = TextPrimary,
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp
                             )
@@ -468,7 +471,7 @@ fun MusicFullPlayerScreen(
             item {
                 Text(
                     text = "Up next",
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)
@@ -480,7 +483,7 @@ fun MusicFullPlayerScreen(
                 item {
                     Text(
                         text = "Queue is empty",
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = TextSecondary,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
