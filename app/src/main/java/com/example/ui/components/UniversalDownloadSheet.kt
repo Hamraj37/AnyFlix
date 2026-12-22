@@ -526,7 +526,7 @@ fun UniversalDownloadSheet(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = CinematicRed,
-                        disabledContainerColor = Color(0xFF3F3F46)
+                        disabledContainerColor = ObsidianCard.copy(alpha = 0.6f)
                     )
                 ) {
                     Icon(

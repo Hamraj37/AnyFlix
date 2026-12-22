@@ -30,8 +30,8 @@ import com.example.data.model.MusicTrack
 import com.example.music.MusicPlayerController
 
 val SpotifyGreen = Color(0xFF1DB954)
-val MusicSurfaceDark = Color(0xFF121212)
-val MusicCardDark = Color(0xFF1E1E24)
+val MusicSurfaceDark: Color @Composable get() = com.example.ui.theme.ObsidianDark
+val MusicCardDark: Color @Composable get() = com.example.ui.theme.ObsidianCard
 const val ANYFLIX_DOWNLOAD_URL = "https://anyflix.pages.dev/"
 
 fun shareMusicTrack(context: android.content.Context, track: MusicTrack) {
@@ -105,7 +105,7 @@ fun MusicMiniPlayer(
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF26232E))
+            .background(com.example.ui.theme.ObsidianCard)
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -290,19 +290,19 @@ fun AddToPlaylistSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1A1A22),
-        contentColor = Color.White
+        containerColor = com.example.ui.theme.ObsidianCard,
+        contentColor = com.example.ui.theme.TextPrimary
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             Text(
                 text = "Add to playlist",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = com.example.ui.theme.TextPrimary,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
             ListItem(
-                headlineContent = { Text("New playlist", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                headlineContent = { Text("New playlist", color = com.example.ui.theme.TextPrimary, fontWeight = FontWeight.SemiBold) },
                 leadingContent = {
                     Box(
                         modifier = Modifier
@@ -325,8 +325,8 @@ fun AddToPlaylistSheet(
                     val tracksInPl = allPlaylistTracks.filter { it.playlistId == pl.id }
                     val alreadyIn = tracksInPl.any { it.trackId == dbTrackId }
                     ListItem(
-                        headlineContent = { Text(pl.name, color = Color.White) },
-                        supportingContent = { Text("${tracksInPl.size} songs", color = Color.White.copy(alpha = 0.6f)) },
+                        headlineContent = { Text(pl.name, color = com.example.ui.theme.TextPrimary) },
+                        supportingContent = { Text("${tracksInPl.size} songs", color = com.example.ui.theme.TextSecondary) },
                         leadingContent = {
                             MusicArtwork(
                                 url = tracksInPl.firstOrNull()?.artworkUrl ?: "",
@@ -366,8 +366,8 @@ fun CreatePlaylistDialog(
     var name by remember { mutableStateOf(initialTitle) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E1E26),
-        title = { Text(dialogTitle, color = Color.White, fontWeight = FontWeight.Bold) },
+        containerColor = com.example.ui.theme.ObsidianCard,
+        title = { Text(dialogTitle, color = com.example.ui.theme.TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             OutlinedTextField(
                 value = name,

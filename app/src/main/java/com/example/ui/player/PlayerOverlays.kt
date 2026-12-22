@@ -227,7 +227,7 @@ fun SeekPreviewPopup(
                     modifier = Modifier
                         .size(previewWidthDp, previewHeightDp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF16161A))
+                        .background(com.example.ui.theme.ObsidianCard)
                         .border(1.5.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {

@@ -498,12 +498,12 @@ fun DownloadItemOptionsMenu(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
             shape = RoundedCornerShape(12.dp),
-            containerColor = Color(0xFF222226),
+            containerColor = ObsidianCard,
             tonalElevation = 0.dp,
             shadowElevation = 8.dp
         ) {
             DropdownMenuItem(
-                text = { Text("Save", color = Color.White, fontSize = 14.sp) },
+                text = { Text("Save", color = TextPrimary, fontSize = 14.sp) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Filled.Save,

@@ -221,7 +221,7 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .size(54.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF222538))
+                                .background(ObsidianCard)
                                 .clickable {
                                     if (viewModel.isLoggedIn) {
                                         photoPickerLauncher.launch("image/*")
@@ -406,7 +406,7 @@ fun SettingsScreen(
                                                 .width(96.dp)
                                                 .height(54.dp)
                                                 .clip(RoundedCornerShape(8.dp))
-                                                .background(Color(0xFF222538))
+                                                .background(ObsidianCard)
                                                 .clickable { onNavigateToHistory() }
                                         ) {
                                             AsyncImage(

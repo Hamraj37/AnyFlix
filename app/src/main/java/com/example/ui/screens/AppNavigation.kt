@@ -285,7 +285,7 @@ fun TelegramJoinDialog(
                 .fillMaxWidth(0.86f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1D22)),
+            colors = CardDefaults.cardColors(containerColor = ObsidianCard),
             elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
         ) {
             Column(
@@ -309,12 +309,12 @@ fun TelegramJoinDialog(
                 Text(
                     text = buildAnnotatedString {
                         append("Join the Any")
-                        withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
+                        withStyle(SpanStyle(color = CinematicRed)) {
                             append("Flix")
                         }
                         append(" Family")
                     },
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -602,7 +602,7 @@ fun AppUpdateDialog(
                 .fillMaxWidth(0.86f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            colors = CardDefaults.cardColors(containerColor = ObsidianCard),
             elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
         ) {
             Column(
@@ -615,13 +615,13 @@ fun AppUpdateDialog(
                 Box(
                     modifier = Modifier
                         .size(64.dp)
-                        .background(Color(0xFF0EA2DE).copy(alpha = 0.15f), shape = CircleShape),
+                        .background(CinematicRed.copy(alpha = 0.15f), shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.SystemUpdate,
                         contentDescription = "Update",
-                        tint = Color(0xFF0EA2DE),
+                        tint = CinematicRed,
                         modifier = Modifier.size(34.dp)
                     )
                 }
@@ -630,7 +630,7 @@ fun AppUpdateDialog(
 
                 Text(
                     text = "New Version Available",
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -648,13 +648,13 @@ fun AppUpdateDialog(
                 if (updateInfo.changelog.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = ObsidianCard),
+                        colors = CardDefaults.cardColors(containerColor = ObsidianDark),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = updateInfo.changelog,
-                            color = Color(0xFFB0B3B8),
+                            color = TextSecondary,
                             fontSize = 13.sp,
                             lineHeight = 18.sp,
                             modifier = Modifier.padding(12.dp)
@@ -664,7 +664,7 @@ fun AppUpdateDialog(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "A new update is available with improvements and fixes.",
-                        color = Color(0xFFB0B3B8),
+                        color = TextSecondary,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         lineHeight = 18.sp
