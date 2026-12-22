@@ -1197,7 +1197,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Leave Watch Party", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Leave Watch Party", tint = Color.White)
                     }
 
                     Spacer(modifier = Modifier.width(6.dp))
@@ -2606,10 +2606,10 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     },
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFE2E8F0)
+                                    color = TextPrimary
                                 )
                                 IconButton(onClick = { activeSheet = null }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color(0xFF94A3B8))
+                                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = TextSecondary)
                                 }
                             }
                             
@@ -2636,11 +2636,11 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                             Icon(
                                                 imageVector = if (isCastConnected) Icons.Filled.CastConnected else Icons.Filled.Cast,
                                                 contentDescription = null,
-                                                tint = if (isCastConnected) Color(0xFF10B981) else Color.White,
+                                                tint = if (isCastConnected) Color(0xFF10B981) else TextPrimary,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text("Cast to TV", color = Color.White, fontSize = 14.sp)
+                                            Text("Cast to TV", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Text(
                                             text = if (isCastConnected) "Connected (Playing on TV)" else "Not connected",
@@ -2661,9 +2661,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text(if (viewModel.isAniFam) "Audio / Track" else "Audio Dub Language", color = Color.White, fontSize = 14.sp)
+                                            Text(if (viewModel.isAniFam) "Audio / Track" else "Audio Dub Language", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Text(currentDub, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -2679,9 +2679,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text("Subtitles", color = Color.White, fontSize = 14.sp)
+                                            Text("Subtitles", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Text(currentSub, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -2696,9 +2696,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.Speed, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Filled.Speed, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text("Playback Speed", color = Color.White, fontSize = 14.sp)
+                                            Text("Playback Speed", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Text("${selectedSpeed}x", color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -2714,9 +2714,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Filled.Settings, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text("Video Quality", color = Color.White, fontSize = 14.sp)
+                                            Text("Video Quality", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Text(currentQuality, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
@@ -2732,9 +2732,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Filled.MenuBook, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                                Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                                 Spacer(modifier = Modifier.width(16.dp))
-                                                Text("Episodes List", color = Color.White, fontSize = 14.sp)
+                                                Text("Episodes List", color = TextPrimary, fontSize = 14.sp)
                                             }
                                             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
                                         }
@@ -2827,7 +2827,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                                         activeSheet = null
                                                     },
                                                     colors = ButtonDefaults.buttonColors(
-                                                        containerColor = if (isSelected) Color(0xFF115E59) else Color(0xFF2D2D30)
+                                                        containerColor = if (isSelected) Color(0xFF115E59) else ObsidianCard
                                                     ),
                                                     shape = RoundedCornerShape(8.dp),
                                                     modifier = Modifier
@@ -2844,7 +2844,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                                             "episodes" -> (item as com.example.data.model.Episode).episodeNumber.toString().padStart(2, '0')
                                                             else -> ""
                                                         },
-                                                        color = if (isSelected) Color(0xFF2DD4BF) else Color.White,
+                                                        color = if (isSelected) Color(0xFF2DD4BF) else TextPrimary,
                                                         fontSize = 13.sp,
                                                         fontWeight = FontWeight.Medium
                                                     )
@@ -3315,7 +3315,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                             Button(
                                 onClick = { viewModel.toggleFavorite(subject) },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isFavWatch) Color(0xFF115E59) else Color(0xFF222227)
+                                    containerColor = if (isFavWatch) Color(0xFF115E59) else ObsidianCard
                                 ),
                                 shape = RoundedCornerShape(24.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -3324,13 +3324,13 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                 Icon(
                                     imageVector = if (isFavWatch) Icons.Filled.Check else Icons.Filled.Add,
                                     contentDescription = "Add to list",
-                                    tint = if (isFavWatch) Color(0xFF2DD4BF) else Color.White,
+                                    tint = if (isFavWatch) Color(0xFF2DD4BF) else TextPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = if (isFavWatch) "In list" else "Add to list",
-                                    color = if (isFavWatch) Color(0xFF2DD4BF) else Color.White,
+                                    color = if (isFavWatch) Color(0xFF2DD4BF) else TextPrimary,
                                     fontSize = 12.sp,
                                     maxLines = 1,
                                     softWrap = false
@@ -3348,7 +3348,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     }
                                     context.startActivity(Intent.createChooser(send, "Share"))
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222227)),
+                                colors = ButtonDefaults.buttonColors(containerColor = ObsidianCard),
                                 shape = RoundedCornerShape(24.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f)
@@ -3356,11 +3356,11 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                 Icon(
                                     imageVector = Icons.Filled.Share,
                                     contentDescription = "Share",
-                                    tint = Color.White,
+                                    tint = TextPrimary,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
-                                Text("Share", color = Color.White, fontSize = 12.sp, maxLines = 1)
+                                Text("Share", color = TextPrimary, fontSize = 12.sp, maxLines = 1)
                             }
 
                             Button(
@@ -3373,7 +3373,7 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDownloadSelectionMode) Color(0xFF115E59) else Color(0xFF222227)
+                                    containerColor = if (isDownloadSelectionMode) Color(0xFF115E59) else ObsidianCard
                                 ),
                                 shape = RoundedCornerShape(24.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -3382,13 +3382,13 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                 Icon(
                                     imageVector = Icons.Filled.Download,
                                     contentDescription = "Download",
-                                    tint = if (isDownloadSelectionMode) Color(0xFF2DD4BF) else Color.White,
+                                    tint = if (isDownloadSelectionMode) Color(0xFF2DD4BF) else TextPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = "Download",
-                                    color = if (isDownloadSelectionMode) Color(0xFF2DD4BF) else Color.White,
+                                    color = if (isDownloadSelectionMode) Color(0xFF2DD4BF) else TextPrimary,
                                     fontSize = 12.sp,
                                     maxLines = 1,
                                     softWrap = false
@@ -3416,14 +3416,14 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                             if (effectiveDetectors.isNotEmpty()) {
                                 Button(
                                     onClick = { activeSheet = "language" },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222227)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = ObsidianCard),
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
                                     val currentDub = viewModel.selectedResource?.name ?: effectiveDetectors.firstOrNull()?.name ?: if (viewModel.isAniFam) "Sub" else "Audio"
                                     Text(
                                         text = "$currentDub ▾",
-                                        color = Color.White,
+                                        color = TextPrimary,
                                         fontSize = 13.sp
                                     )
                                 }
@@ -3433,13 +3433,13 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                             if (subject.isTvShow && viewModel.seasonsList.isNotEmpty() && !viewModel.isAniFam) {
                                 Button(
                                     onClick = { activeSheet = "season" },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222227)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = ObsidianCard),
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
                                     Text(
                                         text = "Season ${viewModel.selectedSeason.toString().padStart(2, '0')} ▾",
-                                        color = Color.White,
+                                        color = TextPrimary,
                                         fontSize = 13.sp
                                     )
                                 }
@@ -3452,13 +3452,13 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     .removePrefix("Auto (").removeSuffix(")")
                                 Button(
                                     onClick = { activeSheet = "quality" },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF222227)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = ObsidianCard),
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                                 ) {
                                     Text(
                                         text = "$activeAudioLabel ▾",
-                                        color = Color.White,
+                                        color = TextPrimary,
                                         fontSize = 13.sp
                                     )
                                 }
@@ -3969,10 +3969,10 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                                 .height(46.dp)
                                                 .clickable { showAllEpisodesGrid = true },
                                             shape = RoundedCornerShape(8.dp),
-                                            colors = CardDefaults.cardColors(containerColor = Color(0xFF222227))
+                                            colors = CardDefaults.cardColors(containerColor = ObsidianCard)
                                         ) {
                                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                Text("All", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                Text("All", color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                             }
                                         }
                                     }
@@ -3986,13 +3986,13 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                                 .clickable { viewModel.selectEpisode(ep) },
                                             shape = RoundedCornerShape(8.dp),
                                             colors = CardDefaults.cardColors(
-                                                containerColor = if (isCurrentEp) Color(0xFF115E59) else Color(0xFF222227)
+                                                containerColor = if (isCurrentEp) Color(0xFF115E59) else ObsidianCard
                                             )
                                         ) {
                                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                                 Text(
                                                     text = ep.episodeNumber.toString().padStart(2, '0'),
-                                                    color = if (isCurrentEp) Color(0xFF2DD4BF) else Color.White,
+                                                    color = if (isCurrentEp) Color(0xFF2DD4BF) else TextPrimary,
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 14.sp
                                                 )
@@ -4418,9 +4418,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.Tv, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.Tv, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(16.dp))
-                                        Text("Cast to TV", color = Color.White, fontSize = 14.sp)
+                                        Text("Cast to TV", color = TextPrimary, fontSize = 14.sp)
                                         AndroidView(
                                             factory = { ctx ->
                                                 val themeCtx = android.view.ContextThemeWrapper(ctx, androidx.appcompat.R.style.Theme_AppCompat)
@@ -4452,9 +4452,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(16.dp))
-                                        Text(if (viewModel.isAniFam) "Audio / Track" else "Audio Dub Language", color = Color.White, fontSize = 14.sp)
+                                        Text(if (viewModel.isAniFam) "Audio / Track" else "Audio Dub Language", color = TextPrimary, fontSize = 14.sp)
                                     }
                                     Text(currentDub, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -4470,9 +4470,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.ClosedCaption, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(16.dp))
-                                        Text("Subtitles", color = Color.White, fontSize = 14.sp)
+                                        Text("Subtitles", color = TextPrimary, fontSize = 14.sp)
                                     }
                                     Text(currentSub, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -4487,9 +4487,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.Speed, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.Speed, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(16.dp))
-                                        Text("Playback Speed", color = Color.White, fontSize = 14.sp)
+                                        Text("Playback Speed", color = TextPrimary, fontSize = 14.sp)
                                     }
                                     Text("${selectedSpeed}x", color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -4505,9 +4505,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Filled.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(Icons.Filled.Settings, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(16.dp))
-                                        Text("Video Quality", color = Color.White, fontSize = 14.sp)
+                                        Text("Video Quality", color = TextPrimary, fontSize = 14.sp)
                                     }
                                     Text(currentQuality, color = CinematicRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -4523,9 +4523,9 @@ fun PlayerScreen(viewModel: MovieViewModel) {
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.Filled.MenuBook, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Filled.MenuBook, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(16.dp))
-                                            Text("Episodes List", color = Color.White, fontSize = 14.sp)
+                                            Text("Episodes List", color = TextPrimary, fontSize = 14.sp)
                                         }
                                         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(20.dp))
                                     }
@@ -6490,7 +6490,7 @@ fun W2GPartyPlayerBottomView(
                         )
                     } else {
                         Icon(
-                            imageVector = Icons.Filled.Send,
+                            imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send",
                             tint = if (chatMessageInput.isNotBlank()) Color(0xFFEF4444) else Color.White.copy(alpha = 0.25f),
                             modifier = Modifier.size(22.dp)

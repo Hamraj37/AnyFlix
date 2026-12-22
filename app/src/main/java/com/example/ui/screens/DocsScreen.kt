@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -95,7 +96,7 @@ fun DocsScreen(viewModel: MovieViewModel, onClose: () -> Unit) {
                 },
                 navigationIcon = {
                     IconButton(onClick = onClose, modifier = Modifier.testTag("docs_close_button")) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Close Docs", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close Docs", tint = TextPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -132,7 +133,7 @@ fun DocsScreen(viewModel: MovieViewModel, onClose: () -> Unit) {
                     .testTag("docs_search_input"),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = CinematicRed,
-                    unfocusedBorderColor = Color.Gray.copy(alpha = 0.3f),
+                    unfocusedBorderColor = TextSecondary.copy(alpha = 0.25f),
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,
                     focusedContainerColor = ObsidianCard,
@@ -153,7 +154,7 @@ fun DocsScreen(viewModel: MovieViewModel, onClose: () -> Unit) {
                         Icon(Icons.Filled.SearchOff, contentDescription = "No results", tint = TextSecondary, modifier = Modifier.size(64.dp))
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("No matching documentation found", color = TextSecondary, fontSize = 15.sp)
-                        Text("Try searching for 'signature', 'or666', or 'BFF'", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text("Try searching for 'signature', 'or666', or 'BFF'", color = TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             } else {
@@ -268,7 +269,7 @@ fun SectionView(section: DocSection, onCopy: (String, String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.4f), shape = RoundedCornerShape(8.dp))
-                    .border(0.5.dp, Color.Gray.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
+                    .border(0.5.dp, TextSecondary.copy(alpha = 0.2f), shape = RoundedCornerShape(8.dp))
                     .padding(12.dp)
             ) {
                 Column {
@@ -310,7 +311,7 @@ fun SectionView(section: DocSection, onCopy: (String, String) -> Unit) {
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
-        Divider(color = Color.Gray.copy(alpha = 0.1f))
+        HorizontalDivider(color = TextSecondary.copy(alpha = 0.15f))
     }
 }
 
@@ -399,7 +400,7 @@ f36c832c8dbb162c49b46a7a6dd47fbd""",
         ),
         DocChapter(
             title = "3. Core BFF Endpoints Map",
-            icon = Icons.Filled.ListAlt,
+            icon = Icons.AutoMirrored.Filled.ListAlt,
             description = "Key Backend-For-Frontend endpoints and parameters",
             sections = listOf(
                 DocSection(
