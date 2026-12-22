@@ -304,7 +304,7 @@
         .provider-chip {
             background: var(--monet-card);
             border: 1px solid var(--monet-card-border);
-            padding: 12px 26px;
+            padding: 10px 22px;
             border-radius: 20px;
             display: flex;
             align-items: center;
@@ -314,8 +314,11 @@
             color: var(--text-primary);
         }
 
-        .provider-chip i {
-            color: var(--monet-primary);
+        .chip-img {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            object-fit: cover;
         }
 
         /* How to Install */
@@ -549,10 +552,22 @@
         <p class="section-subtitle">Switch seamlessly between movie catalogs, anime portals, and music streaming.</p>
 
         <div class="providers-flex">
-            <div class="provider-chip"><i class="fa-solid fa-film"></i> MovieBox (Movies & TV)</div>
-            <div class="provider-chip"><i class="fa-solid fa-dragon"></i> AniFam (Anime & W2G)</div>
-            <div class="provider-chip"><i class="fa-solid fa-clapperboard"></i> Castle (Global OTT)</div>
-            <div class="provider-chip"><i class="fa-solid fa-music"></i> YouTube Music</div>
+            <div class="provider-chip">
+                <img src="ic_provider_moviebox.png" alt="MovieBox" class="chip-img">
+                <span>MovieBox (Movies & TV)</span>
+            </div>
+            <div class="provider-chip">
+                <img src="ic_provider_anifam.png" alt="AniFam" class="chip-img">
+                <span>AniFam (Anime & W2G)</span>
+            </div>
+            <div class="provider-chip">
+                <img src="ic_provider_castle.png" alt="Castle" class="chip-img">
+                <span>Castle (Global OTT)</span>
+            </div>
+            <div class="provider-chip">
+                <img src="ic_provider_music.webp" alt="YouTube Music" class="chip-img">
+                <span>YouTube Music</span>
+            </div>
         </div>
     </section>
 
