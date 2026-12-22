@@ -266,11 +266,11 @@ fun LockoutScreen(viewModel: MovieViewModel) {
 }
 
 @Composable
-fun TelegramJoinDialog(
-    onDismiss: () -> Unit,
-    telegramUrl: String = "https://t.me/AnyFlixOfficial"
+fun DonationDialog(
+    onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val upiId = "hamraj37@slc"
 
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
@@ -282,16 +282,17 @@ fun TelegramJoinDialog(
     ) {
         Card(
             modifier = Modifier
-                .fillMaxWidth(0.86f)
+                .fillMaxWidth(0.88f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = ObsidianCard),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            border = BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.3f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -300,19 +301,18 @@ fun TelegramJoinDialog(
                     painter = painterResource(id = R.drawable.ic_popup_logo),
                     contentDescription = "AnyFlix Logo",
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(76.dp)
+                    modifier = Modifier.size(56.dp)
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Title
                 Text(
                     text = buildAnnotatedString {
-                        append("Join the Any")
+                        append("Support Any")
                         withStyle(SpanStyle(color = CinematicRed)) {
                             append("Flix")
                         }
-                        append(" Family")
                     },
                     color = TextPrimary,
                     fontSize = 20.sp,
@@ -320,75 +320,74 @@ fun TelegramJoinDialog(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // Subtitle / Description
                 Text(
-                    text = "Be a special member of our Telegram family \u2014 get early access, request titles, and hear about new features first.",
-                    color = Color(0xFFA6A6B0),
-                    fontSize = 13.5.sp,
-                    lineHeight = 19.sp,
+                    text = "AnyFlix is 100% free with zero ads. Scan the UPI QR code below to support server costs and development!",
+                    color = TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Action Button: Join Telegram
+                // UPI QR Code Card Image
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.upi_qr),
+                        contentDescription = "UPI QR Code",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(0.85f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Copy UPI ID button
                 Button(
                     onClick = {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(telegramUrl))
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open Telegram: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                        onDismiss()
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        val clip = android.content.ClipData.newPlainText("UPI ID", upiId)
+                        clipboard.setPrimaryClip(clip)
+                        Toast.makeText(context, "UPI ID copied: $upiId", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .background(
-                            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                colors = listOf(Color(0xFF7C3AED), Color(0xFFE130CF))
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
+                        .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                    contentPadding = PaddingValues()
+                    colors = ButtonDefaults.buttonColors(containerColor = CinematicRed)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Send,
-                            contentDescription = "Telegram",
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .rotate(-25f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Join Telegram",
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.ContentCopy,
+                        contentDescription = "Copy UPI ID",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Copy UPI ID ($upiId)",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                // Dismiss: Maybe later
-                TextButton(
-                    onClick = onDismiss
-                ) {
+                TextButton(onClick = onDismiss) {
                     Text(
-                        text = "Maybe later",
-                        color = Color(0xFF92929D),
-                        fontSize = 14.sp,
+                        text = "Maybe Later",
+                        color = TextSecondary,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -778,10 +777,10 @@ fun MainContent(viewModel: MovieViewModel) {
 
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("app_settings_prefs", android.content.Context.MODE_PRIVATE) }
-    val lastShownMillis = remember { prefs.getLong("last_telegram_prompt_timestamp", 0L) }
+    val lastShownMillis = remember { prefs.getLong("last_donation_prompt_timestamp", 0L) }
     val cooldownPeriodMillis = 168L * 60 * 60 * 1000 // 168 hours (7 days)
-    val shouldPromptTelegram = remember { (System.currentTimeMillis() - lastShownMillis) >= cooldownPeriodMillis }
-    var showTelegramDialog by rememberSaveable { mutableStateOf(shouldPromptTelegram) }
+    val shouldPromptDonation = remember { (System.currentTimeMillis() - lastShownMillis) >= cooldownPeriodMillis }
+    var showDonationDialog by rememberSaveable { mutableStateOf(shouldPromptDonation) }
     var lastBackPressTime by remember { mutableStateOf(0L) }
 
     // Back navigation across tabs
@@ -1070,14 +1069,13 @@ fun MainContent(viewModel: MovieViewModel) {
             }
         }
 
-        // Telegram Channel Welcome Popup on App Open (168-hour cooldown)
-        if (showTelegramDialog && viewModel.playInfo == null && updateInfo == null) {
-            TelegramJoinDialog(
+        // Donation Welcome Popup on App Open (168-hour cooldown)
+        if (showDonationDialog && viewModel.playInfo == null && updateInfo == null) {
+            DonationDialog(
                 onDismiss = {
-                    prefs.edit().putLong("last_telegram_prompt_timestamp", System.currentTimeMillis()).apply()
-                    showTelegramDialog = false
-                },
-                telegramUrl = "https://t.me/AnyFlixOfficial"
+                    prefs.edit().putLong("last_donation_prompt_timestamp", System.currentTimeMillis()).apply()
+                    showDonationDialog = false
+                }
             )
         }
     }
@@ -1275,9 +1273,9 @@ fun DashboardShimmerScreenPreview() {
 
 @Preview(showBackground = true, backgroundColor = 0xFF07080D)
 @Composable
-fun TelegramJoinDialogPreview() {
+fun DonationDialogPreview() {
     MyApplicationTheme {
-        TelegramJoinDialog(onDismiss = {})
+        DonationDialog(onDismiss = {})
     }
 }
 

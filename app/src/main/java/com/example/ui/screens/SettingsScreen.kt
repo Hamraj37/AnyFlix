@@ -1370,12 +1370,11 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)
                 )
 
-                var showSettingsTelegramDialog by remember { mutableStateOf(false) }
+                var showSettingsDonationDialog by remember { mutableStateOf(false) }
 
-                if (showSettingsTelegramDialog) {
-                    TelegramJoinDialog(
-                        onDismiss = { showSettingsTelegramDialog = false },
-                        telegramUrl = "https://t.me/AnyFlixOfficial"
+                if (showSettingsDonationDialog) {
+                    DonationDialog(
+                        onDismiss = { showSettingsDonationDialog = false }
                     )
                 }
 
@@ -1386,14 +1385,14 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
 
-                        // Join Telegram Row
+                        // Support & Donate Row
                         SettingsItemRow(
-                            icon = Icons.Filled.Send,
-                            iconBgColor = Color(0xFF0EA2DE).copy(alpha = 0.15f),
-                            iconTintColor = Color(0xFF0EA2DE),
-                            title = "Join Telegram Channel",
-                            subtitle = "Get early access, requests & updates",
-                            onClick = { showSettingsTelegramDialog = true }
+                            icon = Icons.Filled.Favorite,
+                            iconBgColor = Color(0xFFE50914).copy(alpha = 0.15f),
+                            iconTintColor = Color(0xFFE50914),
+                            title = "Support & Donate",
+                            subtitle = "Scan UPI QR to support AnyFlix",
+                            onClick = { showSettingsDonationDialog = true }
                         )
 
                         HorizontalDivider(
