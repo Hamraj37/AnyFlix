@@ -523,7 +523,7 @@ fun ForceUpdateFullScreen(
                         try {
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://anyflix.pages.dev/")
+                                android.net.Uri.parse("https://hamraj37.github.io/AnyFlix/")
                             ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                             updateSiteContext.startActivity(intent)
                         } catch (_: Exception) {}
@@ -726,7 +726,7 @@ fun AppUpdateDialog(
                             try {
                                 val intent = android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse("https://anyflix.pages.dev/")
+                                    android.net.Uri.parse("https://hamraj37.github.io/AnyFlix/")
                                 ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                                 updateSiteContext.startActivity(intent)
                             } catch (_: Exception) {}

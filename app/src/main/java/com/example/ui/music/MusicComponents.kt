@@ -36,7 +36,7 @@ import com.example.ui.theme.TextSecondary
 val SpotifyGreen = Color(0xFF1DB954)
 val MusicSurfaceDark: Color @Composable get() = ObsidianDark
 val MusicCardDark: Color @Composable get() = ObsidianCard
-const val ANYFLIX_DOWNLOAD_URL = "https://anyflix.pages.dev/"
+const val ANYFLIX_DOWNLOAD_URL = "https://hamraj37.github.io/AnyFlix/"
 
 fun shareMusicTrack(context: android.content.Context, track: MusicTrack) {
     val send = Intent(Intent.ACTION_SEND).apply {

@@ -1406,12 +1406,12 @@ fun SettingsScreen(
                             iconBgColor = Color(0xFF10B981).copy(alpha = 0.15f),
                             iconTintColor = Color(0xFF10B981),
                             title = "Official Website",
-                            subtitle = "Visit anyflix.pages.dev",
+                            subtitle = "Visit hamraj37.github.io/AnyFlix",
                             onClick = {
                                 try {
                                     val intent = android.content.Intent(
                                         android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse("https://anyflix.pages.dev/")
+                                        android.net.Uri.parse("https://hamraj37.github.io/AnyFlix/")
                                     )
                                     intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                                     context.startActivity(intent)
