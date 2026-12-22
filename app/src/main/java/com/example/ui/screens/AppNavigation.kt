@@ -885,78 +885,80 @@ fun MainContent(viewModel: MovieViewModel) {
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .shadow(16.dp, RoundedCornerShape(28.dp)),
-                    shape = RoundedCornerShape(28.dp),
-                    color = ObsidianCard,
+                        .height(58.dp)
+                        .shadow(16.dp, RoundedCornerShape(29.dp)),
+                    shape = RoundedCornerShape(29.dp),
+                    color = ObsidianCard.copy(alpha = 0.95f),
                     tonalElevation = 12.dp,
                     border = BorderStroke(1.dp, Color(0xFF2E2E38).copy(alpha = 0.6f))
                 ) {
-                    NavigationBar(
-                        containerColor = Color.Transparent,
-                        tonalElevation = 0.dp,
-                        windowInsets = WindowInsets(0, 0, 0, 0)
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (!isForceUpdateActive) {
-                            NavigationBarItem(
-                                selected = activeTab == "home",
-                                onClick = { activeTab = "home" },
-                                icon = { Icon(if (activeTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
-                                label = { Text("Home", fontSize = 10.sp, maxLines = 1, softWrap = false) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianDark,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_home")
-                            )
-                            NavigationBarItem(
-                                selected = activeTab == "livetv",
-                                onClick = { activeTab = "livetv" },
-                                icon = { Icon(if (activeTab == "livetv") Icons.Filled.LiveTv else Icons.Outlined.LiveTv, contentDescription = "Live TV") },
-                                label = { Text("Live TV", fontSize = 10.sp, maxLines = 1, softWrap = false) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianDark,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_livetv")
-                            )
+                        val navTabs = remember(isForceUpdateActive) {
+                            if (isForceUpdateActive) {
+                                listOf("download")
+                            } else {
+                                listOf("home", "livetv", "download", "settings")
+                            }
                         }
 
-                        NavigationBarItem(
-                            selected = activeTab == "download",
-                            onClick = { activeTab = "download" },
-                            icon = { Icon(if (activeTab == "download") Icons.Filled.Download else Icons.Outlined.Download, contentDescription = "Download") },
-                            label = { Text("Download", fontSize = 10.sp, maxLines = 1, softWrap = false) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = CinematicRed,
-                                selectedTextColor = CinematicRed,
-                                indicatorColor = ObsidianDark,
-                                unselectedIconColor = TextSecondary,
-                                unselectedTextColor = TextSecondary
-                            ),
-                            modifier = Modifier.testTag("nav_download")
-                        )
+                        navTabs.forEach { tab ->
+                            val isSelected = activeTab == tab
+                            val icon = if (isSelected) {
+                                when (tab) {
+                                    "home" -> Icons.Filled.Home
+                                    "livetv" -> Icons.Filled.LiveTv
+                                    "download" -> Icons.Filled.Download
+                                    else -> Icons.Filled.Settings
+                                }
+                            } else {
+                                when (tab) {
+                                    "home" -> Icons.Outlined.Home
+                                    "livetv" -> Icons.Outlined.LiveTv
+                                    "download" -> Icons.Outlined.Download
+                                    else -> Icons.Outlined.Settings
+                                }
+                            }
+                            val label = when (tab) {
+                                "home" -> "Home"
+                                "livetv" -> "Live TV"
+                                "download" -> "Download"
+                                else -> "Settings"
+                            }
 
-                        if (!isForceUpdateActive) {
-                            NavigationBarItem(
-                                selected = activeTab == "settings",
-                                onClick = { activeTab = "settings" },
-                                icon = { Icon(if (activeTab == "settings") Icons.Filled.Settings else Icons.Outlined.Settings, contentDescription = "Settings") },
-                                label = { Text("Settings", fontSize = 10.sp, maxLines = 1, softWrap = false) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianDark,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_settings")
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .testTag("nav_$tab")
+                                    .clickable(
+                                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { activeTab = tab }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (isSelected) CinematicRed.copy(alpha = 0.2f) else Color.Transparent,
+                                    border = if (isSelected) BorderStroke(1.dp, CinematicRed.copy(alpha = 0.4f)) else null
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = label,
+                                            tint = if (isSelected) CinematicRed else TextSecondary,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
