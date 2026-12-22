@@ -450,7 +450,12 @@ fun ForceUpdateFullScreen(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .heightIn(max = 220.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     Text(
                         text = "What's New in this update:",
                         color = Color.White,
@@ -517,12 +522,13 @@ fun ForceUpdateFullScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 val updateSiteContext = LocalContext.current
+                val releaseUrl = updateInfo.releaseNotesUrl.ifEmpty { "https://github.com/Hamraj37/AnyFlix/releases/latest" }
                 OutlinedButton(
                     onClick = {
                         try {
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://hamraj37.github.io/AnyFlix/")
+                                android.net.Uri.parse(releaseUrl)
                             ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                             updateSiteContext.startActivity(intent)
                         } catch (_: Exception) {}
@@ -651,13 +657,26 @@ fun AppUpdateDialog(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = updateInfo.changelog,
-                            color = TextSecondary,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            modifier = Modifier.padding(12.dp)
-                        )
+                        Column(
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .heightIn(max = 200.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            Text(
+                                text = "What's New in this Version:",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = updateInfo.changelog,
+                                color = TextSecondary,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
+                            )
+                        }
                     }
                 } else {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -720,12 +739,13 @@ fun AppUpdateDialog(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     val updateSiteContext = LocalContext.current
+                    val releaseUrl = updateInfo.releaseNotesUrl.ifEmpty { "https://github.com/Hamraj37/AnyFlix/releases/latest" }
                     OutlinedButton(
                         onClick = {
                             try {
                                 val intent = android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse("https://hamraj37.github.io/AnyFlix/")
+                                    android.net.Uri.parse(releaseUrl)
                                 ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                                 updateSiteContext.startActivity(intent)
                             } catch (_: Exception) {}
@@ -738,13 +758,13 @@ fun AppUpdateDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Language,
-                            contentDescription = "Website",
+                            contentDescription = "Latest Release",
                             tint = Color(0xFF94A3B8),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Download from Website",
+                            text = "View Release on GitHub",
                             color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium

@@ -32,6 +32,7 @@ data class AppUpdateInfo(
     val latestVersionCode: Int,
     val changelog: String,
     val downloadUrl: String,
+    val releaseNotesUrl: String = "https://github.com/Hamraj37/AnyFlix/releases/latest",
     val isForceUpdate: Boolean
 )
 
@@ -197,42 +198,95 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             if (isManualCheck) isCheckingUpdate = true
             try {
-                val endpoints = listOf(
-                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
-                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
-                )
-
                 val client = OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
                     .readTimeout(10, TimeUnit.SECONDS)
                     .build()
 
-                var bodyString: String? = null
-                for (targetUrl in endpoints) {
-                    try {
-                        val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
-                        val request = Request.Builder()
-                            .url(finalUrl)
-                            .header("User-Agent", "AnyFlixApp")
-                            .header("Cache-Control", "no-cache")
-                            .build()
+                var remoteVersionName = ""
+                var remoteVersionCode = 0
+                var forceUpdate = false
+                var changelog = ""
+                var downloadUrl = ""
+                var releaseNotesUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
 
-                        val response = client.newCall(request).execute()
-                        if (response.isSuccessful) {
-                            bodyString = response.body?.string()
-                            if (!bodyString.isNullOrBlank()) break
+                // 1. Primary Check: GitHub Latest Release API
+                try {
+                    val ghReq = Request.Builder()
+                        .url("https://api.github.com/repos/Hamraj37/AnyFlix/releases/latest")
+                        .header("User-Agent", "AnyFlixApp")
+                        .header("Accept", "application/vnd.github.v3+json")
+                        .build()
+                    val ghResp = client.newCall(ghReq).execute()
+                    if (ghResp.isSuccessful) {
+                        val ghBodyStr = ghResp.body?.string()
+                        if (!ghBodyStr.isNullOrBlank()) {
+                            val ghJson = JSONObject(ghBodyStr)
+                            val tagName = ghJson.optString("tag_name", "").trim()
+                            remoteVersionName = if (tagName.startsWith("v", ignoreCase = true)) tagName.substring(1) else tagName
+                            changelog = ghJson.optString("body", "").trim()
+                            releaseNotesUrl = ghJson.optString("html_url", "https://github.com/Hamraj37/AnyFlix/releases/latest").trim()
+
+                            val assets = ghJson.optJSONArray("assets")
+                            if (assets != null && assets.length() > 0) {
+                                for (i in 0 until assets.length()) {
+                                    val asset = assets.getJSONObject(i)
+                                    val assetName = asset.optString("name", "")
+                                    if (assetName.endsWith(".apk", ignoreCase = true)) {
+                                        downloadUrl = asset.optString("browser_download_url", "")
+                                        break
+                                    }
+                                }
+                            }
+                            if (downloadUrl.isEmpty() && remoteVersionName.isNotEmpty()) {
+                                downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest/download/AnyFlix-v${remoteVersionName}.apk"
+                            }
                         }
-                    } catch (_: Exception) {}
+                    }
+                } catch (_: Exception) {}
+
+                // 2. Fallback Check: version.json endpoints if GitHub API didn't return a version
+                if (remoteVersionName.isEmpty()) {
+                    val endpoints = listOf(
+                        String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
+                        String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
+                    )
+
+                    var bodyString: String? = null
+                    for (targetUrl in endpoints) {
+                        try {
+                            val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
+                            val request = Request.Builder()
+                                .url(finalUrl)
+                                .header("User-Agent", "AnyFlixApp")
+                                .header("Cache-Control", "no-cache")
+                                .build()
+
+                            val response = client.newCall(request).execute()
+                            if (response.isSuccessful) {
+                                bodyString = response.body?.string()
+                                if (!bodyString.isNullOrBlank()) break
+                            }
+                        } catch (_: Exception) {}
+                    }
+
+                    if (!bodyString.isNullOrBlank()) {
+                        val json = JSONObject(bodyString)
+                        remoteVersionName = json.optString("versionName", "").trim()
+                        remoteVersionCode = json.optInt("versionCode", 0)
+                        forceUpdate = json.optBoolean("forceUpdate", false)
+                        changelog = json.optString("changelog", "").trim()
+                        downloadUrl = json.optString("downloadUrl", "").trim()
+                        val customNotesUrl = json.optString("releaseNotesUrl", "").trim()
+                        if (customNotesUrl.isNotEmpty()) releaseNotesUrl = customNotesUrl
+                    }
                 }
 
-                if (!bodyString.isNullOrBlank()) {
-                    val json = JSONObject(bodyString)
-                    val remoteVersionName = json.optString("versionName", "").trim()
-                    val remoteVersionCode = json.optInt("versionCode", 0)
-                    val forceUpdate = json.optBoolean("forceUpdate", false)
-                    val changelog = json.optString("changelog", "").trim()
-                    val downloadUrl = json.optString("downloadUrl", "").trim()
+                if (downloadUrl.isEmpty()) {
+                    downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
+                }
 
+                if (remoteVersionName.isNotEmpty()) {
                     val currentVersionCode = try {
                         val pInfo = getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pInfo.longVersionCode.toInt() else pInfo.versionCode
@@ -258,6 +312,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                                     latestVersionCode = remoteVersionCode,
                                     changelog = changelog,
                                     downloadUrl = downloadUrl,
+                                    releaseNotesUrl = releaseNotesUrl,
                                     isForceUpdate = forceUpdate
                                 )
                                 onComplete?.invoke(true, "New update v$remoteVersionName available!")
