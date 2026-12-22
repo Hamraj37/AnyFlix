@@ -279,11 +279,13 @@ fun SettingsScreen(
                                         model = localAvatar,
                                         contentDescription = "Avatar",
                                         contentScale = ContentScale.Crop,
+                                        error = painterResource(id = R.drawable.ic_popup_logo),
+                                        fallback = painterResource(id = R.drawable.ic_popup_logo),
                                         modifier = Modifier.fillMaxSize()
                                     )
                                 } else {
                                     Image(
-                                        painter = painterResource(id = R.drawable.ic_default_avatar),
+                                        painter = painterResource(id = R.drawable.ic_popup_logo),
                                         contentDescription = "Default Avatar",
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()

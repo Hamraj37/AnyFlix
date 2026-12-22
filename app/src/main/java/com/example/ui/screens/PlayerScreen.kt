@@ -6256,24 +6256,21 @@ fun W2GPartyPlayerBottomView(
                             model = hostAvatar,
                             contentDescription = room.host?.name,
                             contentScale = ContentScale.Crop,
+                            error = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                            fallback = painterResource(id = com.example.R.drawable.ic_popup_logo),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(CircleShape)
                         )
                     } else {
-                        Box(
+                        Image(
+                            painter = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                            contentDescription = "Host Avatar",
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0xFF27272A), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = (room.host?.name ?: "H").take(1).uppercase(),
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                                .clip(CircleShape)
+                        )
                     }
                     // Red dot indicator
                     Box(
@@ -6366,24 +6363,21 @@ fun W2GPartyPlayerBottomView(
                                     model = avatar,
                                     contentDescription = msg.user?.name,
                                     contentScale = ContentScale.Crop,
+                                    error = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                                    fallback = painterResource(id = com.example.R.drawable.ic_popup_logo),
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
                                 )
                             } else {
-                                Box(
+                                Image(
+                                    painter = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                                    contentDescription = "User Avatar",
+                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(28.dp)
-                                        .background(Color(0xFFEF4444), CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = (msg.user?.name ?: "U").take(1).uppercase(),
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                        .clip(CircleShape)
+                                )
                             }
 
                             Spacer(modifier = Modifier.width(8.dp))
