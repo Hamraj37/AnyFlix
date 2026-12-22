@@ -225,33 +225,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
 
 
 
-                    // Centered Play Button with Text on Cover Image
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Button(
-                            onClick = { onPlayClicked() },
-                            colors = ButtonDefaults.buttonColors(containerColor = CinematicRed.copy(alpha = 0.92f)),
-                            shape = RoundedCornerShape(24.dp),
-                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
-                            modifier = Modifier.testTag("detail_cover_play_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Play",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = playButtonText,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                color = Color.White
-                            )
-                        }
-                    }
+
 
 
                 }
