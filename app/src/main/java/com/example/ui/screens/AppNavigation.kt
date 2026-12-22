@@ -771,6 +771,7 @@ fun AppUpdateDialog(
 @Composable
 fun MainContent(viewModel: MovieViewModel) {
     var activeTab by remember { mutableStateOf("home") } // home, search, watchlist, history, account
+    var watchlistBackTab by rememberSaveable { mutableStateOf("home") }
     val updateInfo = viewModel.availableUpdateInfo
     val isForceUpdateActive = updateInfo?.isForceUpdate == true
     var forceUpdateAllowDownloadsOnly by remember { mutableStateOf(false) }
@@ -788,7 +789,11 @@ fun MainContent(viewModel: MovieViewModel) {
         activeTab = "settings"
     }
 
-    BackHandler(enabled = activeTab != "home" && activeTab != "manage_categories" && activeTab != "history") {
+    BackHandler(enabled = activeTab == "watchlist") {
+        activeTab = watchlistBackTab
+    }
+
+    BackHandler(enabled = activeTab != "home" && activeTab != "watchlist" && activeTab != "manage_categories" && activeTab != "history") {
         activeTab = "home"
     }
 
@@ -838,20 +843,26 @@ fun MainContent(viewModel: MovieViewModel) {
             when (activeTab) {
                 "home" -> HomeScreen(
                     viewModel,
-                    onNavigateToWatchlist = { activeTab = "watchlist" },
+                    onNavigateToWatchlist = {
+                        watchlistBackTab = "home"
+                        activeTab = "watchlist"
+                    },
                     onNavigateToSearch = { activeTab = "search" }
                 )
                 "search" -> SearchScreen(viewModel)
                 "livetv" -> LiveTvScreen(viewModel)
                 "watchlist" -> WatchlistScreen(
                     viewModel,
-                    onBack = { activeTab = "home" }
+                    onBack = { activeTab = watchlistBackTab }
                 )
                 "download" -> DownloadScreen(viewModel)
                 "settings" -> SettingsScreen(
                     viewModel, 
                     onNavigateToHistory = { activeTab = "history" },
-                    onNavigateToWatchlist = { activeTab = "watchlist" },
+                    onNavigateToWatchlist = {
+                        watchlistBackTab = "settings"
+                        activeTab = "watchlist"
+                    },
                     onNavigateToManageCategories = { activeTab = "manage_categories" }
                 )
                 "manage_categories" -> ManageCategoriesScreen(
