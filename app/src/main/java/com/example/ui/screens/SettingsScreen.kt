@@ -549,7 +549,7 @@ fun SettingsScreen(
                             }
                         )
                         val providerLabel = when {
-                            viewModel.isMusic -> "Music"
+                            viewModel.isMusic -> "YouTube Music"
                             viewModel.isMxPlayer -> "MX Player"
                             viewModel.isCastle -> "Castle"
                             viewModel.isAniFam -> "AniFam"
@@ -1467,7 +1467,7 @@ fun SettingsScreen(
                                     Triple(com.example.data.preferences.PreferencesManager.PROVIDER_MOVIEBOX, "MovieBox", R.drawable.ic_provider_moviebox),
                                     Triple(com.example.data.preferences.PreferencesManager.PROVIDER_ANIFAM, "AniFam", R.drawable.ic_provider_anifam),
                                     Triple(com.example.data.preferences.PreferencesManager.PROVIDER_CASTLE, "Castle", R.drawable.ic_provider_castle),
-                                    Triple(com.example.data.preferences.PreferencesManager.PROVIDER_MUSIC, "Music", R.drawable.ic_provider_music)
+                                    Triple(com.example.data.preferences.PreferencesManager.PROVIDER_MUSIC, "YouTube Music", R.drawable.ic_provider_music)
                                 )
                                 providers.forEach { prov ->
                                     val isSelected = viewModel.activeProvider == prov.first

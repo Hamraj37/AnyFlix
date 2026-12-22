@@ -474,7 +474,7 @@ fun MusicRootShell(
                             Triple(PreferencesManager.PROVIDER_MOVIEBOX, "MovieBox", R.drawable.ic_provider_moviebox),
                             Triple(PreferencesManager.PROVIDER_ANIFAM, "AniFam", R.drawable.ic_provider_anifam),
                             Triple(PreferencesManager.PROVIDER_CASTLE, "Castle", R.drawable.ic_provider_castle),
-                            Triple(PreferencesManager.PROVIDER_MUSIC, "Music", R.drawable.ic_provider_music)
+                            Triple(PreferencesManager.PROVIDER_MUSIC, "YouTube Music", R.drawable.ic_provider_music)
                         )
                         providers.forEach { prov ->
                             val isSelected = movieViewModel.activeProvider == prov.first
@@ -576,7 +576,7 @@ private fun MusicHomeTab(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_provider_music),
-                        contentDescription = "Music",
+                        contentDescription = "YouTube Music",
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape),
@@ -584,7 +584,7 @@ private fun MusicHomeTab(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Music",
+                        text = "YouTube Music",
                         color = TextPrimary,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
