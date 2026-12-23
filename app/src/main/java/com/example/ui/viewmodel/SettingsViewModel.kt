@@ -210,7 +210,40 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 var downloadUrl = ""
                 var releaseNotesUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
 
-                // 1. Primary Check: GitHub Latest Release API
+                // 1. Fetch version.json for version metadata & forceUpdate flag
+                val endpoints = listOf(
+                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
+                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
+                )
+
+                for (targetUrl in endpoints) {
+                    try {
+                        val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
+                        val request = Request.Builder()
+                            .url(finalUrl)
+                            .header("User-Agent", "AnyFlixApp")
+                            .header("Cache-Control", "no-cache")
+                            .build()
+
+                        val response = client.newCall(request).execute()
+                        if (response.isSuccessful) {
+                            val bodyString = response.body?.string()
+                            if (!bodyString.isNullOrBlank()) {
+                                val json = JSONObject(bodyString)
+                                remoteVersionName = json.optString("versionName", "").trim()
+                                remoteVersionCode = json.optInt("versionCode", 0)
+                                forceUpdate = json.optBoolean("forceUpdate", false)
+                                changelog = json.optString("changelog", "").trim()
+                                downloadUrl = json.optString("downloadUrl", "").trim()
+                                val customNotesUrl = json.optString("releaseNotesUrl", "").trim()
+                                if (customNotesUrl.isNotEmpty()) releaseNotesUrl = customNotesUrl
+                                break
+                            }
+                        }
+                    } catch (_: Exception) {}
+                }
+
+                // 2. Fetch GitHub Latest Release API for real-time releases, assets & body
                 try {
                     val ghReq = Request.Builder()
                         .url("https://api.github.com/repos/Hamraj37/AnyFlix/releases/latest")
@@ -223,9 +256,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         if (!ghBodyStr.isNullOrBlank()) {
                             val ghJson = JSONObject(ghBodyStr)
                             val tagName = ghJson.optString("tag_name", "").trim()
-                            remoteVersionName = if (tagName.startsWith("v", ignoreCase = true)) tagName.substring(1) else tagName
-                            changelog = ghJson.optString("body", "").trim()
-                            releaseNotesUrl = ghJson.optString("html_url", "https://github.com/Hamraj37/AnyFlix/releases/latest").trim()
+                            val parsedTagVersion = if (tagName.startsWith("v", ignoreCase = true)) tagName.substring(1) else tagName
+                            if (parsedTagVersion.isNotEmpty()) {
+                                remoteVersionName = parsedTagVersion
+                            }
+                            val ghBody = ghJson.optString("body", "").trim()
+                            if (ghBody.isNotEmpty()) {
+                                changelog = ghBody
+                            }
+                            val ghHtmlUrl = ghJson.optString("html_url", "").trim()
+                            if (ghHtmlUrl.isNotEmpty()) {
+                                releaseNotesUrl = ghHtmlUrl
+                            }
 
                             val assets = ghJson.optJSONArray("assets")
                             if (assets != null && assets.length() > 0) {
@@ -233,75 +275,40 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                                     val asset = assets.getJSONObject(i)
                                     val assetName = asset.optString("name", "")
                                     if (assetName.endsWith(".apk", ignoreCase = true)) {
-                                        downloadUrl = asset.optString("browser_download_url", "")
-                                        break
+                                        val assetDownloadUrl = asset.optString("browser_download_url", "")
+                                        if (assetDownloadUrl.isNotEmpty()) {
+                                            downloadUrl = assetDownloadUrl
+                                            break
+                                        }
                                     }
                                 }
-                            }
-                            if (downloadUrl.isEmpty() && remoteVersionName.isNotEmpty()) {
-                                downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest/download/AnyFlix-v${remoteVersionName}.apk"
                             }
                         }
                     }
                 } catch (_: Exception) {}
 
-                // 2. Fallback Check: version.json endpoints if GitHub API didn't return a version
-                if (remoteVersionName.isEmpty()) {
-                    val endpoints = listOf(
-                        String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
-                        String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
-                    )
-
-                    var bodyString: String? = null
-                    for (targetUrl in endpoints) {
-                        try {
-                            val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
-                            val request = Request.Builder()
-                                .url(finalUrl)
-                                .header("User-Agent", "AnyFlixApp")
-                                .header("Cache-Control", "no-cache")
-                                .build()
-
-                            val response = client.newCall(request).execute()
-                            if (response.isSuccessful) {
-                                bodyString = response.body?.string()
-                                if (!bodyString.isNullOrBlank()) break
-                            }
-                        } catch (_: Exception) {}
-                    }
-
-                    if (!bodyString.isNullOrBlank()) {
-                        val json = JSONObject(bodyString)
-                        remoteVersionName = json.optString("versionName", "").trim()
-                        remoteVersionCode = json.optInt("versionCode", 0)
-                        forceUpdate = json.optBoolean("forceUpdate", false)
-                        changelog = json.optString("changelog", "").trim()
-                        downloadUrl = json.optString("downloadUrl", "").trim()
-                        val customNotesUrl = json.optString("releaseNotesUrl", "").trim()
-                        if (customNotesUrl.isNotEmpty()) releaseNotesUrl = customNotesUrl
-                    }
+                if (downloadUrl.isEmpty() && remoteVersionName.isNotEmpty()) {
+                    downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest/download/AnyFlix-v${remoteVersionName}.apk"
                 }
 
                 if (downloadUrl.isEmpty()) {
                     downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
                 }
 
-                if (remoteVersionName.isNotEmpty()) {
+                if (remoteVersionName.isNotEmpty() || remoteVersionCode > 0) {
                     val currentVersionCode = try {
                         val pInfo = getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pInfo.longVersionCode.toInt() else pInfo.versionCode
-                    } catch (_: Exception) { 2 }
+                    } catch (_: Exception) { 1 }
 
                     val currentVersionName = try {
-                        getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).versionName ?: "2.0"
-                    } catch (_: Exception) { "2.0" }
+                        getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).versionName ?: "1.0.0"
+                    } catch (_: Exception) { "1.0.0" }
 
                     val hasNewerVersion = (remoteVersionCode > currentVersionCode) || isVersionGreater(remoteVersionName, currentVersionName)
 
                     if (hasNewerVersion && downloadUrl.isNotEmpty()) {
-                        @Suppress("DEPRECATION")
-                        val prefsManager = android.preference.PreferenceManager.getDefaultSharedPreferences(getApplication<Application>())
-                        val lastDismissedMillis = prefsManager.getLong("last_update_dismissed_timestamp", 0L)
+                        val lastDismissedMillis = prefs.lastUpdateDismissedTimestamp
                         val fiveDaysMillis = 5L * 24 * 60 * 60 * 1000
                         val isCooldownPassed = (System.currentTimeMillis() - lastDismissedMillis) >= fiveDaysMillis
 
@@ -350,8 +357,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private fun isVersionGreater(remote: String, local: String): Boolean {
         if (remote.isEmpty() || local.isEmpty()) return false
-        val rParts = remote.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
-        val lParts = local.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val rClean = remote.trim().removePrefix("v").removePrefix("V")
+        val lClean = local.trim().removePrefix("v").removePrefix("V")
+        val rParts = rClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val lParts = lClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
         val maxLen = maxOf(rParts.size, lParts.size)
         for (i in 0 until maxLen) {
             val rVal = rParts.getOrElse(i) { 0 }

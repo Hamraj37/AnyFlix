@@ -126,16 +126,22 @@ class RecommendationAndUpdateWorker(
 
     private fun checkAndNotifyAppUpdate(prefs: PreferencesManager) {
         try {
-            val endpoints = listOf(
-                String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NvbG8xMjM0NTY4OS9BbnlGbGl4QG1haW4vdmVyc2lvbi5qc29u", Base64.DEFAULT), Charsets.UTF_8).trim(),
-                String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3NvbG8xMjM0NTY4OS9BbnlGbGl4L21haW4vdmVyc2lvbi5qc29u", Base64.DEFAULT), Charsets.UTF_8).trim()
-            )
             val client = OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
                 .build()
 
-            var bodyString: String? = null
+            var remoteVersionName = ""
+            var remoteVersionCode = 0
+            var changelog = ""
+            var downloadUrl = ""
+
+            // 1. Check version.json for versionCode and metadata
+            val endpoints = listOf(
+                String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
+                String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
+            )
+
             for (url in endpoints) {
                 try {
                     val finalUrl = if (url.contains("jsdelivr")) "$url?t=${System.currentTimeMillis()}" else url
@@ -146,19 +152,45 @@ class RecommendationAndUpdateWorker(
                         .build()
                     client.newCall(req).execute().use { resp ->
                         if (resp.isSuccessful) {
-                            bodyString = resp.body?.string()
+                            val bodyString = resp.body?.string()
+                            if (!bodyString.isNullOrBlank()) {
+                                val json = JSONObject(bodyString)
+                                remoteVersionName = json.optString("versionName", "").trim()
+                                remoteVersionCode = json.optInt("versionCode", 0)
+                                changelog = json.optString("changelog", "").trim()
+                                downloadUrl = json.optString("downloadUrl", "").trim()
+                            }
                         }
                     }
-                    if (!bodyString.isNullOrBlank()) break
+                    if (downloadUrl.isNotEmpty()) break
                 } catch (_: Exception) {}
             }
 
-            if (bodyString.isNullOrBlank()) return
-            val json = JSONObject(bodyString!!)
-            val remoteVersionName = json.optString("versionName", "").trim()
-            val remoteVersionCode = json.optInt("versionCode", 0)
-            val changelog = json.optString("changelog", "").trim()
-            val downloadUrl = json.optString("downloadUrl", "").trim()
+            // 2. Check GitHub Release API for latest tag & body fallback
+            try {
+                val ghReq = Request.Builder()
+                    .url("https://api.github.com/repos/Hamraj37/AnyFlix/releases/latest")
+                    .header("User-Agent", "AnyFlixApp")
+                    .header("Accept", "application/vnd.github.v3+json")
+                    .build()
+                client.newCall(ghReq).execute().use { ghResp ->
+                    if (ghResp.isSuccessful) {
+                        val ghBodyStr = ghResp.body?.string()
+                        if (!ghBodyStr.isNullOrBlank()) {
+                            val ghJson = JSONObject(ghBodyStr)
+                            val tagName = ghJson.optString("tag_name", "").trim()
+                            val tagVer = if (tagName.startsWith("v", ignoreCase = true)) tagName.substring(1) else tagName
+                            if (tagVer.isNotEmpty() && remoteVersionName.isEmpty()) {
+                                remoteVersionName = tagVer
+                            }
+                            val ghBody = ghJson.optString("body", "").trim()
+                            if (ghBody.isNotEmpty() && changelog.isEmpty()) {
+                                changelog = ghBody
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
 
             val pInfo = applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0)
             val currentVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -167,21 +199,39 @@ class RecommendationAndUpdateWorker(
                 @Suppress("DEPRECATION")
                 pInfo.versionCode
             }
+            val currentVersionName = pInfo.versionName ?: "1.0.0"
 
-            if (remoteVersionCode > currentVersionCode &&
-                downloadUrl.isNotEmpty() &&
-                remoteVersionCode > prefs.lastNotifiedUpdateVersionCode
-            ) {
+            val isNewer = (remoteVersionCode > currentVersionCode) || isVersionGreaterWorker(remoteVersionName, currentVersionName)
+
+            if (isNewer && (remoteVersionCode > prefs.lastNotifiedUpdateVersionCode || prefs.lastNotifiedUpdateVersionCode == 0)) {
                 AppNotificationHelper.showAppUpdateNotification(
                     context = applicationContext,
                     versionName = remoteVersionName.ifBlank { remoteVersionCode.toString() },
                     changelog = changelog
                 )
-                prefs.lastNotifiedUpdateVersionCode = remoteVersionCode
+                if (remoteVersionCode > 0) {
+                    prefs.lastNotifiedUpdateVersionCode = remoteVersionCode
+                }
             }
         } catch (e: Exception) {
             Log.w(TAG, "Background update check failed: ${e.message}")
         }
+    }
+
+    private fun isVersionGreaterWorker(remote: String, local: String): Boolean {
+        if (remote.isEmpty() || local.isEmpty()) return false
+        val rClean = remote.trim().removePrefix("v").removePrefix("V")
+        val lClean = local.trim().removePrefix("v").removePrefix("V")
+        val rParts = rClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val lParts = lClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val maxLen = maxOf(rParts.size, lParts.size)
+        for (i in 0 until maxLen) {
+            val rVal = rParts.getOrElse(i) { 0 }
+            val lVal = lParts.getOrElse(i) { 0 }
+            if (rVal > lVal) return true
+            if (rVal < lVal) return false
+        }
+        return false
     }
 
     private suspend fun checkAndNotifyNewRelease(prefs: PreferencesManager) {

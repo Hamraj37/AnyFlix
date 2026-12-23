@@ -408,7 +408,7 @@ fun ForceUpdateFullScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianDark)
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -417,7 +417,7 @@ fun ForceUpdateFullScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Standalone App Logo sitting cleanly on dark background
+            // Standalone App Logo sitting cleanly on dynamic themed background
             Image(
                 painter = painterResource(id = R.drawable.ic_popup_logo),
                 contentDescription = "AnyFlix",
@@ -430,7 +430,7 @@ fun ForceUpdateFullScreen(
                 text = "Update Required to Continue",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
 
@@ -440,13 +440,13 @@ fun ForceUpdateFullScreen(
                 text = "Version ${updateInfo.latestVersionName} is now available",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = CinematicRed
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = ObsidianCard),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -458,14 +458,14 @@ fun ForceUpdateFullScreen(
                 ) {
                     Text(
                         text = "What's New in this update:",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = updateInfo.changelog.ifEmpty { "Critical improvements, stream playback fixes, and security updates." },
-                        color = Color(0xFFB0B3B8),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
                     )
@@ -485,13 +485,13 @@ fun ForceUpdateFullScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = CinematicRed,
-                        trackColor = Color(0xFF333338)
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = if (statusText.isNotEmpty()) "Downloading: $statusText" else "Downloading update...",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp
                     )
                 }
@@ -502,18 +502,21 @@ fun ForceUpdateFullScreen(
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CinematicRed)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Download,
                         contentDescription = "Download",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Update Now",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -537,18 +540,18 @@ fun ForceUpdateFullScreen(
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Language,
                         contentDescription = "Website",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Download from Website",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -562,18 +565,18 @@ fun ForceUpdateFullScreen(
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.DownloadDone,
                         contentDescription = "Offline Downloads",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Watch Offline Downloads",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -607,7 +610,7 @@ fun AppUpdateDialog(
                 .fillMaxWidth(0.86f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = ObsidianCard),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
         ) {
             Column(
@@ -616,17 +619,17 @@ fun AppUpdateDialog(
                     .padding(horizontal = 24.dp, vertical = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // App Logo / Update Icon
+                // Monet Themed Update Badge Icon
                 Box(
                     modifier = Modifier
                         .size(64.dp)
-                        .background(CinematicRed.copy(alpha = 0.15f), shape = CircleShape),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.SystemUpdate,
                         contentDescription = "Update",
-                        tint = CinematicRed,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(34.dp)
                     )
                 }
@@ -635,7 +638,7 @@ fun AppUpdateDialog(
 
                 Text(
                     text = "New Version Available",
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -645,7 +648,7 @@ fun AppUpdateDialog(
 
                 Text(
                     text = "Version ${updateInfo.latestVersionName}",
-                    color = CinematicRed,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -653,7 +656,7 @@ fun AppUpdateDialog(
                 if (updateInfo.changelog.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = ObsidianDark),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -665,14 +668,14 @@ fun AppUpdateDialog(
                         ) {
                             Text(
                                 text = "What's New in this Version:",
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = updateInfo.changelog,
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp
                             )
@@ -682,7 +685,7 @@ fun AppUpdateDialog(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "A new update is available with improvements and fixes.",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         lineHeight = 18.sp
@@ -702,13 +705,13 @@ fun AppUpdateDialog(
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = CinematicRed,
-                            trackColor = Color(0xFF333338)
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = if (statusText.isNotEmpty()) "Downloading: $statusText" else "Downloading update...",
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }
@@ -719,18 +722,21 @@ fun AppUpdateDialog(
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA2DE))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Download,
                             contentDescription = "Download",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Download & Install",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -754,18 +760,18 @@ fun AppUpdateDialog(
                             .fillMaxWidth()
                             .height(46.dp),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Language,
                             contentDescription = "Latest Release",
-                            tint = Color(0xFF94A3B8),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "View Release on GitHub",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -775,7 +781,7 @@ fun AppUpdateDialog(
                     TextButton(onClick = onDismiss) {
                         Text(
                             text = "Later",
-                            color = Color(0xFF8E8E93),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -796,6 +802,7 @@ fun MainContent(viewModel: MovieViewModel) {
     var forceUpdateAllowDownloadsOnly by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val preferencesManager = remember(context) { com.example.data.preferences.PreferencesManager(context) }
     val prefs = remember(context) { context.getSharedPreferences("app_settings_prefs", android.content.Context.MODE_PRIVATE) }
     val lastShownMillis = remember { prefs.getLong("last_donation_prompt_timestamp", 0L) }
     val cooldownPeriodMillis = 168L * 60 * 60 * 1000 // 168 hours (7 days)
@@ -1079,10 +1086,7 @@ fun MainContent(viewModel: MovieViewModel) {
                         viewModel.downloadAndInstallUpdate(context, updateInfo.downloadUrl)
                     },
                     onDismiss = {
-                        android.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                            .edit()
-                            .putLong("last_update_dismissed_timestamp", System.currentTimeMillis())
-                            .apply()
+                        preferencesManager.lastUpdateDismissedTimestamp = System.currentTimeMillis()
                         viewModel.availableUpdateInfo = null
                     }
                 )

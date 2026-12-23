@@ -30,6 +30,7 @@ class PreferencesManager(context: Context) {
         const val KEY_NOTIF_UPDATES_ENABLED = "notif_updates_enabled"
         const val KEY_NOTIF_RECS_ENABLED = "notif_recs_enabled"
         const val KEY_LAST_NOTIFIED_UPDATE_CODE = "last_notified_update_code"
+        const val KEY_LAST_UPDATE_DISMISSED_TIMESTAMP = "last_update_dismissed_timestamp"
         const val KEY_LAST_REC_NOTIF_TIME = "last_rec_notif_time"
         const val KEY_NOTIFIED_REC_IDS = "notified_rec_ids"
         const val KEY_WELCOME_NOTIF_SENT = "welcome_notif_sent"
@@ -71,6 +72,10 @@ class PreferencesManager(context: Context) {
     var lastNotifiedUpdateVersionCode: Int
         get() = prefs.getInt(KEY_LAST_NOTIFIED_UPDATE_CODE, 0)
         set(value) = prefs.edit().putInt(KEY_LAST_NOTIFIED_UPDATE_CODE, value).apply()
+
+    var lastUpdateDismissedTimestamp: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_DISMISSED_TIMESTAMP, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_DISMISSED_TIMESTAMP, value).apply()
 
     var lastRecommendationNotificationTime: Long
         get() = prefs.getLong(KEY_LAST_REC_NOTIF_TIME, 0L)
