@@ -896,7 +896,7 @@ fun MainContent(viewModel: MovieViewModel) {
             if (showMusicShell) {
                 com.example.ui.music.MusicRootShell(
                     movieViewModel = viewModel,
-                    onOpenSettings = { activeTab = "settings" }
+                    onOpenSettings = {}
                 )
             } else {
             when (activeTab) {

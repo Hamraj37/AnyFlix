@@ -424,7 +424,7 @@ fun MusicRootShell(
                                 onCreatePlaylist = { showCreatePlaylistDialog = true },
                                 onOpenLikedSongs = { showLikedSongs = true },
                                 onOpenUserPlaylist = { pl -> activeUserPlaylistId = pl.id },
-                                onOpenSettings = onOpenSettings
+                                onOpenSettings = { showProviderDialog = true }
                             )
                         }
                     }
