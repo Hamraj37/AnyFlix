@@ -32,16 +32,20 @@ android {
     create("release") {
       val keyStorePath = keystoreProperties.getProperty("storeFile") ?: "release-key.jks"
       val resolvedFile = File(keyStorePath)
-      storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
-      storePassword = keystoreProperties.getProperty("storePassword")
-      keyAlias = keystoreProperties.getProperty("keyAlias")
-      keyPassword = keystoreProperties.getProperty("keyPassword")
-    }
-    create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
-      storePassword = "android"
-      keyAlias = "androiddebugkey"
-      keyPassword = "android"
+      if (resolvedFile.exists()) {
+        storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
+        storePassword = keystoreProperties.getProperty("storePassword")
+        keyAlias = keystoreProperties.getProperty("keyAlias")
+        keyPassword = keystoreProperties.getProperty("keyPassword")
+      } else {
+        val userDebugKeystore = File("${System.getProperty("user.home")}/.android/debug.keystore")
+        if (userDebugKeystore.exists()) {
+          storeFile = userDebugKeystore
+          storePassword = "android"
+          keyAlias = "androiddebugkey"
+          keyPassword = "android"
+        }
+      }
     }
   }
 
