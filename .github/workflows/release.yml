@@ -1,0 +1,130 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if Tag Already Exists
+        id: check_tag
+        run: |
+          VERSION_NAME=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)
+          if [ -z "$VERSION_NAME" ]; then
+            VERSION_NAME="1.0.0"
+          fi
+          
+          TAG="v$VERSION_NAME"
+          
+          if git rev-parse "$TAG" >/dev/null 2>&1 || git ls-remote --tags origin | grep -q "refs/tags/$TAG$"; then
+            echo "Tag $TAG already exists on remote/local. Skipping build and release."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "Tag $TAG does not exist yet. Proceeding with build and release."
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+          echo "version=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+      - name: Set up JDK 17
+        if: steps.check_tag.outputs.exists != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        if: steps.check_tag.outputs.exists != 'true'
+        run: chmod +x gradlew
+
+      - name: Prepare Release Info & Changelog
+        if: steps.check_tag.outputs.exists != 'true'
+        id: release_info
+        run: |
+          VERSION_NAME="${{ steps.check_tag.outputs.version }}"
+          TAG="${{ steps.check_tag.outputs.tag }}"
+
+          echo "version=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+          # Find previous tag before current HEAD
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || git describe --tags --abbrev=0 2>/dev/null || echo "")
+
+          echo "## What's Changed in $TAG" > changelog.md
+          echo "" >> changelog.md
+          if [ -n "$PREV_TAG" ]; then
+            echo "Changes since **$PREV_TAG**:" >> changelog.md
+            echo "" >> changelog.md
+            git log "$PREV_TAG..HEAD" --pretty=format:"* %s (%h)" >> changelog.md || true
+          else
+            echo "Initial release changes:" >> changelog.md
+            echo "" >> changelog.md
+            git log -n 20 --pretty=format:"* %s (%h)" >> changelog.md || true
+          fi
+          echo "" >> changelog.md
+
+          cat changelog.md
+
+      - name: Setup Keystore
+        if: steps.check_tag.outputs.exists != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release-key.jks
+          fi
+
+      - name: Build Release APK
+        if: steps.check_tag.outputs.exists != 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          ./gradlew assembleRelease
+
+      - name: Copy & Rename APK
+        if: steps.check_tag.outputs.exists != 'true'
+        run: |
+          TAG="${{ steps.check_tag.outputs.tag }}"
+          mkdir -p release_assets
+          cp app/build/outputs/apk/release/app-release.apk release_assets/AnyFlix-${TAG}.apk
+
+      - name: Upload APK Artifact
+        if: steps.check_tag.outputs.exists != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyFlix-${{ steps.check_tag.outputs.tag }}
+          path: release_assets/AnyFlix-${{ steps.check_tag.outputs.tag }}.apk
+
+      - name: Create GitHub Release
+        if: steps.check_tag.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.check_tag.outputs.tag }}
+          name: "AnyFlix ${{ steps.check_tag.outputs.tag }}"
+          body_path: changelog.md
+          files: release_assets/AnyFlix-${{ steps.check_tag.outputs.tag }}.apk
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          make_latest: true
