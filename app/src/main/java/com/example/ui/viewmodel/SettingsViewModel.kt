@@ -203,8 +203,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             if (isManualCheck) isCheckingUpdate = true
             try {
                 val endpoints = listOf(
-                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3NvbG8xMjM0NTY4OS9BbnlGaWxtQG1haW4vdmVyc2lvbi5qc29u", Base64.DEFAULT), Charsets.UTF_8).trim(),
-                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3NvbG8xMjM0NTY4OS9BbnlGaWxtL21haW4vdmVyc2lvbi5qc29u", Base64.DEFAULT), Charsets.UTF_8).trim()
+                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
+                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
                 )
 
                 val client = OkHttpClient.Builder()
@@ -218,7 +218,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
                         val request = Request.Builder()
                             .url(finalUrl)
-                            .header("User-Agent", "AnyFilmApp")
+                            .header("User-Agent", "AnyFlixApp")
                             .header("Cache-Control", "no-cache")
                             .build()
 
@@ -247,7 +247,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).versionName ?: "2.0"
                     } catch (_: Exception) { "2.0" }
 
-                    val hasNewerVersion = (remoteVersionCode > currentVersionCode) || isVersionGreater(remoteVersionName, currentVersionName)
+                    val hasNewerVersion = if (remoteVersionCode > 0 && currentVersionCode > 0) {
+                        if (remoteVersionCode > currentVersionCode) {
+                            true
+                        } else if (remoteVersionCode == currentVersionCode) {
+                            isVersionGreater(remoteVersionName, currentVersionName)
+                        } else {
+                            false
+                        }
+                    } else {
+                        isVersionGreater(remoteVersionName, currentVersionName)
+                    }
 
                     if (hasNewerVersion && downloadUrl.isNotEmpty()) {
                         @Suppress("DEPRECATION")
@@ -313,6 +323,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun downloadAndInstallUpdate(context: Context, downloadUrl: String) {
+        val cacheDir = context.externalCacheDir ?: context.cacheDir
+        val apkFile = File(cacheDir, "update.apk")
+
+        if (updateStatusMessage == "Ready to install" && apkFile.exists() && apkFile.length() > 100_000L) {
+            installApk(context, apkFile)
+            return
+        }
+
         if (isDownloadingUpdate) return
         isDownloadingUpdate = true
         updateDownloadProgress = 0
@@ -327,7 +345,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
                 val request = Request.Builder()
                     .url(downloadUrl)
-                    .header("User-Agent", "AnyFilmApp")
+                    .header("User-Agent", "AnyFlixApp")
                     .build()
 
                 val response = client.newCall(request).execute()
@@ -341,8 +359,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
                 val body = response.body ?: throw Exception("Empty response body")
                 val contentLength = body.contentLength()
-                val cacheDir = context.externalCacheDir ?: context.cacheDir
-                val apkFile = File(cacheDir, "update.apk")
                 if (apkFile.exists()) apkFile.delete()
 
                 val inputStream = body.byteStream()
@@ -371,10 +387,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     updateStatusMessage = "Ready to install"
                     installApk(context, apkFile)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     isDownloadingUpdate = false
-                    Toast.makeText(context, "Update download failed. Check your internet connection.", Toast.LENGTH_SHORT).show()
+                    updateStatusMessage = ""
+                    Toast.makeText(context, "Update download failed: ${e.message ?: "Connection error"}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -391,7 +408,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     context.startActivity(settingsIntent)
-                    Toast.makeText(context, "Please allow 'Install unknown apps' and tap Update again", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Please allow 'Install unknown apps' and tap Install again", Toast.LENGTH_LONG).show()
                     return
                 }
             }
@@ -428,7 +445,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 intent.setClassName(systemInstaller.activityInfo.packageName, systemInstaller.activityInfo.name)
             }
 
-            context.startActivity(intent)
+            try {
+                context.startActivity(intent)
+            } catch (_: Exception) {
+                intent.component = null
+                context.startActivity(intent)
+            }
         } catch (e: Exception) {
             Toast.makeText(context, "Failed to launch installer: ${e.message}", Toast.LENGTH_LONG).show()
         }
