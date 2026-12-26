@@ -109,6 +109,7 @@ fun WatchlistScreen(viewModel: MovieViewModel, onBack: () -> Unit = {}) {
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
             .padding(16.dp)
     ) {
         Row(
@@ -218,6 +219,7 @@ fun HistoryScreen(viewModel: MovieViewModel, onBack: () -> Unit = {}) {
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
             .padding(16.dp)
     ) {
         Row(

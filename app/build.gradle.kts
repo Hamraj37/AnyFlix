@@ -18,34 +18,57 @@ android {
     applicationId = "com.anyflix.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 15
-    versionName = "4.10"
+    versionCode = 1
+    versionName = "1.0.2"
   }
 
-  val keystorePropertiesFile = rootProject.file("key.properties")
+  val keystorePropertiesFile = rootProject.file("local.properties")
   val keystoreProperties = Properties()
   if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
   }
+  val base64Keystore = keystoreProperties.getProperty("KEYSTORE_BASE64") ?: System.getenv("KEYSTORE_BASE64")
+  if (!base64Keystore.isNullOrBlank()) {
+    val jksFile = file("release-key.jks")
+    if (!jksFile.exists()) {
+      try {
+        val decoderMethod = Class.forName("java.util.Base64").getMethod("getDecoder")
+        val decoder = decoderMethod.invoke(null)
+        val decodeMethod = decoder.javaClass.getMethod("decode", String::class.java)
+        val decodedBytes = decodeMethod.invoke(decoder, base64Keystore.trim()) as ByteArray
+        jksFile.writeBytes(decodedBytes)
+      } catch (e: Exception) {
+        println("Failed to decode KEYSTORE_BASE64: ${e.message}")
+      }
+    }
+  }
 
   signingConfigs {
     create("release") {
+      val storePasswordVal = keystoreProperties.getProperty("KEYSTORE_PASSWORD") 
+          ?: System.getenv("KEYSTORE_PASSWORD") 
+          ?: keystoreProperties.getProperty("storePassword") 
+          ?: "android"
+      val keyAliasVal = keystoreProperties.getProperty("KEY_ALIAS") 
+          ?: System.getenv("KEY_ALIAS") 
+          ?: keystoreProperties.getProperty("keyAlias") 
+          ?: "androiddebugkey"
+      val keyPasswordVal = keystoreProperties.getProperty("KEY_PASSWORD") 
+          ?: System.getenv("KEY_PASSWORD") 
+          ?: keystoreProperties.getProperty("keyPassword") 
+          ?: "android"
       val keyStorePath = keystoreProperties.getProperty("storeFile") ?: "release-key.jks"
       val resolvedFile = File(keyStorePath)
-      if (resolvedFile.exists()) {
-        storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
-        storePassword = keystoreProperties.getProperty("storePassword")
-        keyAlias = keystoreProperties.getProperty("keyAlias")
-        keyPassword = keystoreProperties.getProperty("keyPassword")
-      } else {
-        val userDebugKeystore = File("${System.getProperty("user.home")}/.android/debug.keystore")
-        if (userDebugKeystore.exists()) {
-          storeFile = userDebugKeystore
-          storePassword = "android"
-          keyAlias = "androiddebugkey"
-          keyPassword = "android"
-        }
-      }
+      storeFile = if (resolvedFile.isAbsolute) resolvedFile else file(keyStorePath)
+      storePassword = storePasswordVal
+      keyAlias = keyAliasVal
+      keyPassword = keyPasswordVal
+    }
+    create("debugConfig") {
+      storeFile = file("${rootDir}/debug.keystore")
+      storePassword = "android"
+      keyAlias = "androiddebugkey"
+      keyPassword = "android"
     }
   }
 

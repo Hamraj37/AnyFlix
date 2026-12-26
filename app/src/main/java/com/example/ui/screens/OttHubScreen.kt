@@ -46,6 +46,7 @@ import com.example.data.model.MovieSubject
 import com.example.data.network.OttPlatform
 import com.example.data.network.TmdbOttService
 import com.example.ui.theme.CinematicRed
+import com.example.ui.theme.ObsidianCard
 import com.example.ui.theme.ObsidianDark
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -189,15 +190,13 @@ fun OttHubScreen(
             return@LaunchedEffect
         }
         isSearching = true
-        delay(400)
+        delay(400L)
         try {
             if (platform.id == "pikashow") {
                 searchResults = com.example.data.network.PikaShowNetworkClient.searchSeries(searchQuery.trim())
             } else if (platform.id == "mxplayer" && viewModel.detectedDeviceIso.equals("IN", ignoreCase = true)) {
                 val mxResults = com.example.data.network.MxPlayerNetworkClient.search(searchQuery.trim())
-                searchResults = if (mxResults.isNotEmpty()) {
-                    mxResults
-                } else {
+                searchResults = mxResults.ifEmpty {
                     TmdbOttService.searchPlatform(platform, searchQuery.trim())
                 }
             } else if (platform.castlePlatformId != null) {
@@ -218,17 +217,7 @@ fun OttHubScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        platform.bgGradientTop,
-                        ObsidianDark,
-                        Color.Black
-                    ),
-                    startY = 0f,
-                    endY = 1400f
-                )
-            )
+            .background(ObsidianDark)
     ) {
         if (isSearchActive) {
             // Dedicated In-Platform Search View
@@ -269,7 +258,7 @@ fun OttHubScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back",
-                                tint = Color.White
+                                tint = TextPrimary
                             )
                         }
                         Image(
@@ -286,7 +275,7 @@ fun OttHubScreen(
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = Color.White,
+                            tint = TextPrimary,
                             modifier = Modifier.size(26.dp)
                         )
                     }
@@ -318,7 +307,7 @@ fun OttHubScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White
+                            tint = TextPrimary
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
@@ -342,7 +331,7 @@ fun OttHubScreen(
                     ) {
                         Text(
                             text = "Could not load content",
-                            color = Color(0xFFCCCCCC),
+                            color = TextSecondary,
                             fontSize = 15.sp
                         )
                         Button(
@@ -390,8 +379,8 @@ fun OttHubScreen(
                                         colorStops = arrayOf(
                                             0.0f to Color.Black.copy(alpha = 0.65f),
                                             0.35f to Color.Transparent,
-                                            0.65f to platform.bgGradientTop.copy(alpha = 0.75f),
-                                            1.0f to platform.bgGradientTop
+                                            0.65f to ObsidianDark.copy(alpha = 0.75f),
+                                            1.0f to ObsidianDark
                                         )
                                     )
                                 )
@@ -414,7 +403,7 @@ fun OttHubScreen(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = "Back",
-                                        tint = Color.White
+                                        tint = TextPrimary
                                     )
                                 }
                                 Image(
@@ -431,7 +420,7 @@ fun OttHubScreen(
                                 Icon(
                                     imageVector = Icons.Default.Search,
                                     contentDescription = "Search ${platform.name}",
-                                    tint = Color.White,
+                                    tint = TextPrimary,
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -447,7 +436,7 @@ fun OttHubScreen(
                                 text = heroItem.name,
                                 fontSize = 26.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = TextPrimary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -461,23 +450,23 @@ fun OttHubScreen(
                                 Text(
                                     text = if (heroItem.isTvShow) "Show" else "Film",
                                     fontSize = 13.sp,
-                                    color = Color(0xFFCCCCCC)
+                                    color = TextSecondary
                                 )
                                 Text(
                                     text = "·",
                                     fontSize = 13.sp,
-                                    color = Color(0xFF888888)
+                                    color = TextSecondary
                                 )
                                 Text(
                                     text = heroItem.year ?: "2026",
                                     fontSize = 13.sp,
-                                    color = Color(0xFFCCCCCC)
+                                    color = TextSecondary
                                 )
                                 if (!heroItem.rating.isNullOrBlank()) {
                                     Text(
                                         text = "·",
                                         fontSize = 13.sp,
-                                        color = Color(0xFF888888)
+                                        color = TextSecondary
                                     )
                                     Text(
                                         text = heroItem.rating,
@@ -493,7 +482,7 @@ fun OttHubScreen(
                                 Text(
                                     text = heroItem.description,
                                     fontSize = 12.sp,
-                                    color = Color(0xFFB0B0B0),
+                                    color = TextSecondary,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                     lineHeight = 16.sp
@@ -549,7 +538,7 @@ fun OttHubScreen(
                             },
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = TextPrimary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                         TopTenRankShelf(
@@ -567,7 +556,7 @@ fun OttHubScreen(
                             text = if (platform.id == "pikashow") "Trending Series" else "Top 10 Shows",
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = TextPrimary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                         TopTenRankShelf(
@@ -660,28 +649,42 @@ fun TopTenRankShelf(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         itemsIndexed(items.take(10), key = { idx, item -> "${item.id}_top10_$idx" }) { index, movie ->
+            val isTwoDigit = index >= 9
             Box(
                 modifier = Modifier
-                    .width(155.dp)
+                    .width(if (isTwoDigit) 172.dp else 155.dp)
                     .height(172.dp)
                     .clickable { onMovieClick(movie) }
             ) {
-                // Hollow outline rank number (Visible crisp white stroke outline)
+                // Outer dark depth stroke outline
                 Text(
                     text = "${index + 1}",
-                    fontSize = 82.sp,
+                    fontSize = if (isTwoDigit) 74.sp else 82.sp,
                     fontWeight = FontWeight.Black,
                     style = TextStyle(
-                        color = Color(0x77FFFFFF),
+                        color = Color.Black.copy(alpha = 0.85f),
                         drawStyle = Stroke(
                             miter = 10f,
-                            width = 4f,
+                            width = 6f,
                             join = StrokeJoin.Round
                         )
                     ),
                     modifier = Modifier
                         .align(Alignment.BottomStart)
-                        .offset(x = (-2).dp, y = 8.dp)
+                        .offset(x = if (isTwoDigit) (-6).dp else (-2).dp, y = 8.dp)
+                )
+
+                // Crisp bright filled rank number
+                Text(
+                    text = "${index + 1}",
+                    fontSize = if (isTwoDigit) 74.sp else 82.sp,
+                    fontWeight = FontWeight.Black,
+                    style = TextStyle(
+                        color = TextPrimary.copy(alpha = 0.9f)
+                    ),
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(x = if (isTwoDigit) (-6).dp else (-2).dp, y = 8.dp)
                 )
 
                 // Poster Card aligned to the right so number sits cleanly on the left
@@ -691,7 +694,7 @@ fun TopTenRankShelf(
                         .width(115.dp)
                         .height(168.dp)
                         .align(Alignment.CenterEnd),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF141419))
+                    colors = CardDefaults.cardColors(containerColor = ObsidianCard)
                 ) {
                     SmartOttPoster(
                         posterUrl = movie.poster,
@@ -721,7 +724,7 @@ fun OttStandardShelf(
             text = title,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = TextPrimary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
         LazyRow(
@@ -735,7 +738,7 @@ fun OttStandardShelf(
                         .width(112.dp)
                         .height(165.dp)
                         .clickable { onMovieClick(movie) },
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF141419))
+                    colors = CardDefaults.cardColors(containerColor = ObsidianCard)
                 ) {
                     SmartOttPoster(
                         posterUrl = movie.poster,
@@ -779,7 +782,7 @@ fun OttSearchContent(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White
+                    tint = TextPrimary
                 )
             }
             Spacer(modifier = Modifier.width(4.dp))
@@ -799,7 +802,7 @@ fun OttSearchContent(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF1A1A22))
+                .background(ObsidianCard)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(
@@ -809,7 +812,7 @@ fun OttSearchContent(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
-                    tint = Color(0xFF888899),
+                    tint = TextSecondary,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -817,7 +820,7 @@ fun OttSearchContent(
                     if (searchQuery.isEmpty()) {
                         Text(
                             text = "Search ${platform.name}",
-                            color = Color(0xFF707080),
+                            color = TextSecondary,
                             fontSize = 15.sp
                         )
                     }
@@ -826,7 +829,7 @@ fun OttSearchContent(
                         onValueChange = onQueryChange,
                         singleLine = true,
                         textStyle = TextStyle(
-                            color = Color.White,
+                            color = TextPrimary,
                             fontSize = 15.sp
                         ),
                         cursorBrush = SolidColor(platform.brandColor),
@@ -841,7 +844,7 @@ fun OttSearchContent(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Clear",
-                            tint = Color(0xFFAAAAAA),
+                            tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -876,7 +879,7 @@ fun OttSearchContent(
                             .fillMaxWidth()
                             .aspectRatio(0.68f)
                             .clickable { onMovieClick(movie) },
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF141419))
+                        colors = CardDefaults.cardColors(containerColor = ObsidianCard)
                     ) {
                         SmartOttPoster(
                             posterUrl = movie.poster,
@@ -908,6 +911,7 @@ fun SmartOttPoster(
     var currentUrl by remember(initialUrl, title) { mutableStateOf(initialUrl) }
     var needsTmdbFallback by remember(initialUrl, title) { mutableStateOf(initialUrl.isBlank()) }
     var triedTmdb by remember(initialUrl, title) { mutableStateOf(false) }
+    var loadFailed by remember(initialUrl, title) { mutableStateOf(false) }
 
     LaunchedEffect(needsTmdbFallback, title) {
         if (needsTmdbFallback && !triedTmdb) {
@@ -915,19 +919,61 @@ fun SmartOttPoster(
             val tmdbPoster = TmdbOttService.searchPosterUrl(title, isTvShow)
             if (!tmdbPoster.isNullOrBlank()) {
                 currentUrl = com.example.util.ImageOptimizer.getOptimalUrl(tmdbPoster, targetWidthPx)
+                loadFailed = false
+            } else {
+                loadFailed = true
             }
         }
     }
 
-    AsyncImage(
-        model = currentUrl,
-        contentDescription = title,
-        contentScale = ContentScale.Crop,
-        onError = {
-            if (!triedTmdb) {
-                needsTmdbFallback = true
+    Box(
+        modifier = modifier.background(
+            Brush.verticalGradient(
+                colors = listOf(
+                    ObsidianCard,
+                    ObsidianDark
+                )
+            )
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (loadFailed && currentUrl.isBlank()) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = CinematicRed.copy(alpha = 0.8f),
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = title,
+                    color = TextPrimary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-        },
-        modifier = modifier
-    )
+        } else {
+            AsyncImage(
+                model = currentUrl,
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                onError = {
+                    if (!triedTmdb) {
+                        needsTmdbFallback = true
+                    } else {
+                        loadFailed = true
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }

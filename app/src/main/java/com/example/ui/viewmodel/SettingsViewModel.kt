@@ -32,6 +32,7 @@ data class AppUpdateInfo(
     val latestVersionCode: Int,
     val changelog: String,
     val downloadUrl: String,
+    val releaseNotesUrl: String = "https://github.com/Hamraj37/AnyFlix/releases/latest",
     val isForceUpdate: Boolean
 )
 
@@ -68,7 +69,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var remoteAdsEnabled by mutableStateOf(true)
         private set
 
-    var isPremiumUnlocked by mutableStateOf(prefs.isPremiumUnlocked())
+    var isPremiumUnlocked by mutableStateOf(true)
         private set
 
     var lastSupportAdClickTime by mutableStateOf(0L)
@@ -99,13 +100,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun refreshPremiumUnlockStatus(): Boolean {
-        if (!remoteAdsEnabled) {
-            isPremiumUnlocked = true
-            return true
-        }
-        val status = prefs.isPremiumUnlocked()
-        isPremiumUnlocked = status
-        return status
+        isPremiumUnlocked = true
+        return true
     }
 
     fun fetchRemoteAdConfig() {
@@ -202,17 +198,24 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             if (isManualCheck) isCheckingUpdate = true
             try {
-                val endpoints = listOf(
-                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
-                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
-                )
-
                 val client = OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
                     .readTimeout(10, TimeUnit.SECONDS)
                     .build()
 
-                var bodyString: String? = null
+                var remoteVersionName = ""
+                var remoteVersionCode = 0
+                var forceUpdate = false
+                var changelog = ""
+                var downloadUrl = ""
+                var releaseNotesUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
+
+                // 1. Fetch version.json for version metadata & forceUpdate flag
+                val endpoints = listOf(
+                    String(Base64.decode("aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0hhbXJhajM3L0FueUZsaXgvbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim(),
+                    String(Base64.decode("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL0hhbXJhajM3L0FueUZsaXhAbWFpbi92ZXJzaW9uLmpzb24=", Base64.DEFAULT), Charsets.UTF_8).trim()
+                )
+
                 for (targetUrl in endpoints) {
                     try {
                         val finalUrl = if (targetUrl.contains("jsdelivr")) "$targetUrl?t=${System.currentTimeMillis()}" else targetUrl
@@ -224,45 +227,88 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
                         val response = client.newCall(request).execute()
                         if (response.isSuccessful) {
-                            bodyString = response.body?.string()
-                            if (!bodyString.isNullOrBlank()) break
+                            val bodyString = response.body?.string()
+                            if (!bodyString.isNullOrBlank()) {
+                                val json = JSONObject(bodyString)
+                                remoteVersionName = json.optString("versionName", "").trim()
+                                remoteVersionCode = json.optInt("versionCode", 0)
+                                forceUpdate = json.optBoolean("forceUpdate", false)
+                                changelog = json.optString("changelog", "").trim()
+                                downloadUrl = json.optString("downloadUrl", "").trim()
+                                val customNotesUrl = json.optString("releaseNotesUrl", "").trim()
+                                if (customNotesUrl.isNotEmpty()) releaseNotesUrl = customNotesUrl
+                                break
+                            }
                         }
                     } catch (_: Exception) {}
                 }
 
-                if (!bodyString.isNullOrBlank()) {
-                    val json = JSONObject(bodyString)
-                    val remoteVersionName = json.optString("versionName", "").trim()
-                    val remoteVersionCode = json.optInt("versionCode", 0)
-                    val forceUpdate = json.optBoolean("forceUpdate", false)
-                    val changelog = json.optString("changelog", "").trim()
-                    val downloadUrl = json.optString("downloadUrl", "").trim()
+                // 2. Fetch GitHub Latest Release API for real-time releases, assets & body
+                try {
+                    val ghReq = Request.Builder()
+                        .url("https://api.github.com/repos/Hamraj37/AnyFlix/releases/latest")
+                        .header("User-Agent", "AnyFlixApp")
+                        .header("Accept", "application/vnd.github.v3+json")
+                        .build()
+                    val ghResp = client.newCall(ghReq).execute()
+                    if (ghResp.isSuccessful) {
+                        val ghBodyStr = ghResp.body?.string()
+                        if (!ghBodyStr.isNullOrBlank()) {
+                            val ghJson = JSONObject(ghBodyStr)
+                            val tagName = ghJson.optString("tag_name", "").trim()
+                            val parsedTagVersion = if (tagName.startsWith("v", ignoreCase = true)) tagName.substring(1) else tagName
+                            if (parsedTagVersion.isNotEmpty()) {
+                                remoteVersionName = parsedTagVersion
+                            }
+                            val ghBody = ghJson.optString("body", "").trim()
+                            if (ghBody.isNotEmpty()) {
+                                changelog = ghBody
+                            }
+                            val ghHtmlUrl = ghJson.optString("html_url", "").trim()
+                            if (ghHtmlUrl.isNotEmpty()) {
+                                releaseNotesUrl = ghHtmlUrl
+                            }
 
+                            val assets = ghJson.optJSONArray("assets")
+                            if (assets != null && assets.length() > 0) {
+                                for (i in 0 until assets.length()) {
+                                    val asset = assets.getJSONObject(i)
+                                    val assetName = asset.optString("name", "")
+                                    if (assetName.endsWith(".apk", ignoreCase = true)) {
+                                        val assetDownloadUrl = asset.optString("browser_download_url", "")
+                                        if (assetDownloadUrl.isNotEmpty()) {
+                                            downloadUrl = assetDownloadUrl
+                                            break
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (_: Exception) {}
+
+                if (downloadUrl.isEmpty() && remoteVersionName.isNotEmpty()) {
+                    downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest/download/AnyFlix-v${remoteVersionName}.apk"
+                }
+
+                if (downloadUrl.isEmpty()) {
+                    downloadUrl = "https://github.com/Hamraj37/AnyFlix/releases/latest"
+                }
+
+                if (remoteVersionName.isNotEmpty() || remoteVersionCode > 0) {
                     val currentVersionCode = try {
                         val pInfo = getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pInfo.longVersionCode.toInt() else pInfo.versionCode
-                    } catch (_: Exception) { 2 }
+                    } catch (_: Exception) { 1 }
 
                     val currentVersionName = try {
-                        getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).versionName ?: "2.0"
-                    } catch (_: Exception) { "2.0" }
+                        getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).versionName ?: "1.0.0"
+                    } catch (_: Exception) { "1.0.0" }
 
-                    val hasNewerVersion = if (remoteVersionCode > 0 && currentVersionCode > 0) {
-                        if (remoteVersionCode > currentVersionCode) {
-                            true
-                        } else if (remoteVersionCode == currentVersionCode) {
-                            isVersionGreater(remoteVersionName, currentVersionName)
-                        } else {
-                            false
-                        }
-                    } else {
-                        isVersionGreater(remoteVersionName, currentVersionName)
-                    }
+                    val hasNewerVersion = (remoteVersionCode > currentVersionCode) || isVersionGreater(remoteVersionName, currentVersionName)
 
                     if (hasNewerVersion && downloadUrl.isNotEmpty()) {
-                        @Suppress("DEPRECATION")
-                        val prefsManager = android.preference.PreferenceManager.getDefaultSharedPreferences(getApplication<Application>())
-                        val lastDismissedMillis = prefsManager.getLong("last_update_dismissed_timestamp", 0L)
+                        val lastDismissedMillis = prefs.lastUpdateDismissedTimestamp
                         val fiveDaysMillis = 5L * 24 * 60 * 60 * 1000
                         val isCooldownPassed = (System.currentTimeMillis() - lastDismissedMillis) >= fiveDaysMillis
 
@@ -273,6 +319,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                                     latestVersionCode = remoteVersionCode,
                                     changelog = changelog,
                                     downloadUrl = downloadUrl,
+                                    releaseNotesUrl = releaseNotesUrl,
                                     isForceUpdate = forceUpdate
                                 )
                                 onComplete?.invoke(true, "New update v$remoteVersionName available!")
@@ -310,8 +357,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private fun isVersionGreater(remote: String, local: String): Boolean {
         if (remote.isEmpty() || local.isEmpty()) return false
-        val rParts = remote.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
-        val lParts = local.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val rClean = remote.trim().removePrefix("v").removePrefix("V")
+        val lClean = local.trim().removePrefix("v").removePrefix("V")
+        val rParts = rClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
+        val lParts = lClean.split(".").mapNotNull { it.filter { char -> char.isDigit() }.toIntOrNull() }
         val maxLen = maxOf(rParts.size, lParts.size)
         for (i in 0 until maxLen) {
             val rVal = rParts.getOrElse(i) { 0 }
@@ -323,14 +372,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun downloadAndInstallUpdate(context: Context, downloadUrl: String) {
-        val cacheDir = context.externalCacheDir ?: context.cacheDir
-        val apkFile = File(cacheDir, "update.apk")
-
-        if (updateStatusMessage == "Ready to install" && apkFile.exists() && apkFile.length() > 100_000L) {
-            installApk(context, apkFile)
-            return
-        }
-
         if (isDownloadingUpdate) return
         isDownloadingUpdate = true
         updateDownloadProgress = 0
@@ -359,6 +400,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
                 val body = response.body ?: throw Exception("Empty response body")
                 val contentLength = body.contentLength()
+                val cacheDir = context.externalCacheDir ?: context.cacheDir
+                val apkFile = File(cacheDir, "update.apk")
                 if (apkFile.exists()) apkFile.delete()
 
                 val inputStream = body.byteStream()
@@ -387,11 +430,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     updateStatusMessage = "Ready to install"
                     installApk(context, apkFile)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
                     isDownloadingUpdate = false
-                    updateStatusMessage = ""
-                    Toast.makeText(context, "Update download failed: ${e.message ?: "Connection error"}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Update download failed. Check your internet connection.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -408,7 +450,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     context.startActivity(settingsIntent)
-                    Toast.makeText(context, "Please allow 'Install unknown apps' and tap Install again", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Please allow 'Install unknown apps' and tap Update again", Toast.LENGTH_LONG).show()
                     return
                 }
             }
@@ -445,12 +487,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 intent.setClassName(systemInstaller.activityInfo.packageName, systemInstaller.activityInfo.name)
             }
 
-            try {
-                context.startActivity(intent)
-            } catch (_: Exception) {
-                intent.component = null
-                context.startActivity(intent)
-            }
+            context.startActivity(intent)
         } catch (e: Exception) {
             Toast.makeText(context, "Failed to launch installer: ${e.message}", Toast.LENGTH_LONG).show()
         }

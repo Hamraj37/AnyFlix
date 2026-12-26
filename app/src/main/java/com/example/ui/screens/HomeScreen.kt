@@ -13,15 +13,18 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WifiOff
 import kotlinx.coroutines.launch
@@ -37,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,17 +62,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun HomeScreen(viewModel: MovieViewModel) {
+fun HomeScreen(
+    viewModel: MovieViewModel,
+    onNavigateToWatchlist: () -> Unit = {},
+    onNavigateToSearch: () -> Unit = {}
+) {
     val trending by viewModel.trendingMovies.collectAsState()
     val categoryMovies by viewModel.categoryMovies.collectAsState()
     val categorySections by viewModel.categorySections.collectAsState()
     val favorites by viewModel.favoritesList.collectAsState()
+    val activeCategories by viewModel.activeCategories.collectAsState()
 
     var selectedCatalogSection by remember { mutableStateOf<CategorySection?>(null) }
     var filterSheetConfig by remember { mutableStateOf<Triple<Int, String, String>?>(null) }
     var selectedCollectionItem by remember { mutableStateOf<Pair<CategorySection, MovieSubject>?>(null) }
     var selectedStaffItem by remember { mutableStateOf<MovieSubject?>(null) }
-    var selectedOttPlatform by remember { mutableStateOf<OttPlatform?>(null) }
 
     val validSections = remember(categorySections) {
         categorySections.filter { sec ->
@@ -116,20 +126,21 @@ fun HomeScreen(viewModel: MovieViewModel) {
             viewModel = viewModel,
             onBack = { selectedCatalogSection = null }
         )
-    } else if (selectedOttPlatform != null) {
+    } else if (viewModel.selectedOttPlatform != null) {
         OttHubScreen(
-            platform = selectedOttPlatform!!,
+            platform = viewModel.selectedOttPlatform!!,
             viewModel = viewModel,
-            onBack = { selectedOttPlatform = null }
+            onBack = { viewModel.selectedOttPlatform = null }
         )
     } else if (viewModel.isDashboardLoading || (viewModel.isCategoryLoading && bannerMovies.isEmpty() && validSections.isEmpty() && categoryMovies.isEmpty())) {
         DashboardShimmerScreen()
     } else {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(ObsidianDark)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(ObsidianDark)
+            ) {
             // Hero Slider/Banner Section (Auto-cycling Carousel)
             if (bannerMovies.isNotEmpty()) {
                 item {
@@ -138,8 +149,12 @@ fun HomeScreen(viewModel: MovieViewModel) {
                     LaunchedEffect(pagerState, bannerMovies) {
                         while (bannerMovies.isNotEmpty()) {
                             kotlinx.coroutines.delay(4500)
-                            val nextPage = (pagerState.currentPage + 1) % bannerMovies.size
-                            pagerState.animateScrollToPage(nextPage)
+                            try {
+                                if (bannerMovies.isNotEmpty()) {
+                                    val nextPage = (pagerState.currentPage + 1) % bannerMovies.size
+                                    pagerState.animateScrollToPage(nextPage)
+                                }
+                            } catch (_: Exception) {}
                         }
                     }
 
@@ -291,10 +306,10 @@ fun HomeScreen(viewModel: MovieViewModel) {
                                         OutlinedButton(
                                             onClick = { viewModel.toggleFavorite(heroMovie) },
                                             shape = RoundedCornerShape(24.dp),
-                                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                                            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.35f)),
                                             colors = ButtonDefaults.outlinedButtonColors(
-                                                containerColor = Color.White.copy(alpha = 0.12f),
-                                                contentColor = Color.White
+                                                containerColor = ObsidianCard.copy(alpha = 0.6f),
+                                                contentColor = TextPrimary
                                             ),
                                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                                         ) {
@@ -324,7 +339,7 @@ fun HomeScreen(viewModel: MovieViewModel) {
                     OttPlatformRow(
                         platforms = TmdbOttService.movieBoxPlatforms,
                         onPlatformClick = { platform ->
-                            selectedOttPlatform = platform
+                            viewModel.selectedOttPlatform = platform
                         }
                     )
                 }
@@ -333,7 +348,7 @@ fun HomeScreen(viewModel: MovieViewModel) {
                     OttPlatformRow(
                         platforms = TmdbOttService.castlePlatforms,
                         onPlatformClick = { platform ->
-                            selectedOttPlatform = platform
+                            viewModel.selectedOttPlatform = platform
                         }
                     )
                 }
@@ -342,22 +357,20 @@ fun HomeScreen(viewModel: MovieViewModel) {
             // Horizontal Category filter chips (Immediately beneath OTT Row)
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
-                    val categories by viewModel.activeCategories.collectAsState()
-
-                    LaunchedEffect(categories) {
-                        if (categories.isNotEmpty() && categories.none { it.first == viewModel.selectedCategoryTab }) {
-                            viewModel.loadCategoryList(categories.first().first)
+                    LaunchedEffect(activeCategories) {
+                        if (activeCategories.isNotEmpty() && activeCategories.none { it.first == viewModel.selectedCategoryTab }) {
+                            viewModel.loadCategoryList(activeCategories.first().first)
                         }
                     }
 
                     // Hide category tab row when only 1 category exists
-                    if (categories.size > 1) {
+                    if (activeCategories.size > 1) {
                         LazyRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = if (categories.size <= 4) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = if (activeCategories.size <= 4) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                         ) {
-                            items(categories) { cat ->
+                            items(activeCategories) { cat ->
                                 FilterChip(
                                     selected = viewModel.selectedCategoryTab == cat.first,
                                     onClick = { viewModel.loadCategoryList(cat.first) },
@@ -531,12 +544,96 @@ fun HomeScreen(viewModel: MovieViewModel) {
             }
         }
 
-            // Bottom space padding
-            item {
-                Spacer(modifier = Modifier.height(80.dp))
+        // Bottom space padding
+        item {
+            Spacer(modifier = Modifier.height(80.dp))
+        }
+    }
+
+    // Floating Header for App Name, Search & My Watchlist
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Floating Search Button
+        Surface(
+            onClick = onNavigateToSearch,
+            shape = CircleShape,
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Box(
+                modifier = Modifier.padding(10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = "Search",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        // Floating App Name Header Pill in Center
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = com.example.R.drawable.ic_popup_logo),
+                    contentDescription = "AnyFlix Logo",
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        append("ANY")
+                        withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
+                            append("FLIX")
+                        }
+                    },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.5.sp,
+                    color = TextPrimary
+                )
+            }
+        }
+
+        // Floating Watchlist Button
+        Surface(
+            onClick = onNavigateToWatchlist,
+            shape = CircleShape,
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f))
+        ) {
+            Box(
+                modifier = Modifier.padding(10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Bookmark,
+                    contentDescription = "My Watchlist",
+                    tint = CinematicRed,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
+}
 
     filterSheetConfig?.let { (chId, genre, country) ->
         MovieBoxFilterSheet(
@@ -589,6 +686,7 @@ fun HomeScreen(viewModel: MovieViewModel) {
             onDismiss = { selectedStaffItem = null }
         )
     }
+}
 }
 
 /**
@@ -800,6 +898,7 @@ fun AllCatalogScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianDark)
+            .statusBarsPadding()
     ) {
         // Top Header
         Row(
@@ -843,7 +942,7 @@ fun AllCatalogScreen(
                     modifier = Modifier
                         .width(104.dp)
                         .fillMaxHeight()
-                        .background(Color(0xFF141418)),
+                        .background(ObsidianCard),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(rankingCategories, key = { it.type }) { cat ->

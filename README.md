@@ -93,7 +93,7 @@
 
 ## 🚀 Setup & Installation
 
-1. Download the official APK from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)** or the [GitHub Releases](https://github.com/solo12345689/AnyFlix/releases/latest) page.
+1. Download the official APK from **[https://anyflix.pages.dev/](https://anyflix.pages.dev/)** or the [GitHub Releases](https://github.com/Hamraj37/AnyFlix/releases/latest) page.
 2. Enable *"Install from unknown sources"* in your Android device settings if prompted.
 3. Open the app and enjoy!
 
@@ -124,12 +124,12 @@ The generated APK will be at:
 `app/build/outputs/apk/debug/app-debug.apk`
 
 ### 3. Generate Release APK
-1. Create a `key.properties` file in the root directory with your keystore details:
+1. Create a `local.properties` file in the root directory with your keystore details:
    ```properties
-   storeFile=release-key.jks
-   storePassword=YOUR_STORE_PASSWORD
-   keyAlias=YOUR_KEY_ALIAS
-   keyPassword=YOUR_KEY_PASSWORD
+   KEYSTORE_PASSWORD=YOUR_STORE_PASSWORD
+   KEY_ALIAS=YOUR_KEY_ALIAS
+   KEY_PASSWORD=YOUR_KEY_PASSWORD
+   KEYSTORE_BASE64=YOUR_BASE64_KEYSTORE
    ```
 2. Run the release build:
    * **Windows:**

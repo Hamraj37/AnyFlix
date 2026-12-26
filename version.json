@@ -1,7 +1,8 @@
 {
-  "versionName": "4.10",
-  "versionCode": 15,
+  "versionName": "1.0.0",
+  "versionCode": 1,
   "forceUpdate": false,
-  "changelog": "• Fix MovieBox playback & quality resolution\n• Fix Castle video language switching problem\n• Improve Live TV\n• Improve Download\n• Improve Castle\n• Restore MovieBox location change function",
-  "downloadUrl": "https://github.com/Hamraj37/AnyFlix/releases/download/v4.10/AnyFlix.apk"
+  "changelog": "• Automated GitHub release workflow for signed APK\n• Scrollable changelog view in Update Dialogs\n• Direct integration with GitHub Latest Release endpoints",
+  "downloadUrl": "https://github.com/Hamraj37/AnyFlix/releases/latest/download/AnyFlix-v1.0.0.apk",
+  "releaseNotesUrl": "https://github.com/Hamraj37/AnyFlix/releases/latest"
 }

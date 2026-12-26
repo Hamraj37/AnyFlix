@@ -80,10 +80,73 @@ import androidx.compose.ui.draw.rotate
 fun DetailScreen(viewModel: MovieViewModel) {
     val subject = viewModel.selectedSubject ?: return
     val isFav by viewModel.isFavoriteFlow(subject.id).collectAsState(false)
+    val historyList by viewModel.historyList.collectAsState(emptyList())
     val context = LocalContext.current
     var downloadOptions by remember(subject.id) { mutableStateOf<com.example.download.DownloadOptions?>(null) }
     var isPreparingDownload by remember(subject.id) { mutableStateOf(false) }
     val downloadScope = rememberCoroutineScope()
+
+    val cleanSubIdForHistory = remember(subject.id) {
+        subject.id
+            .removePrefix("anifam_")
+            .removePrefix("moviebox_")
+            .removePrefix("castle_")
+            .removePrefix("mxplayer_")
+            .removePrefix("pikashow_")
+    }
+
+    val lastHistoryEntry = remember(historyList, subject.id) {
+        historyList
+            .filter { h ->
+                h.isTvShow && (
+                    h.subjectId == subject.id ||
+                    h.subjectId == cleanSubIdForHistory ||
+                    h.subjectId.endsWith(cleanSubIdForHistory) ||
+                    h.id.contains("_${cleanSubIdForHistory}_S") ||
+                    h.id.startsWith("${cleanSubIdForHistory}_") ||
+                    h.id.startsWith("${subject.id}_")
+                )
+            }
+            .maxByOrNull { it.timestamp }
+    }
+
+    val playButtonText = remember(subject.isTvShow, lastHistoryEntry) {
+        if (subject.isTvShow) {
+            val s = (lastHistoryEntry?.season ?: 1).toString().padStart(2, '0')
+            val e = (lastHistoryEntry?.episode ?: 1).toString().padStart(2, '0')
+            "Play S$s E$e"
+        } else {
+            "Play"
+        }
+    }
+
+    fun onPlayClicked() {
+        if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
+            viewModel.showSupportDialog = true
+        } else {
+            if (!subject.isTvShow) {
+                viewModel.selectMovieDirect()
+            } else {
+                val targetSeason = lastHistoryEntry?.season ?: (viewModel.seasonsList.firstOrNull() ?: 1)
+                val targetEpNum = lastHistoryEntry?.episode ?: 1
+
+                val matchedEp = viewModel.episodesList.find { ep ->
+                    ep.seasonNumber == targetSeason && ep.episodeNumber == targetEpNum
+                }
+                if (matchedEp != null) {
+                    viewModel.selectEpisode(matchedEp)
+                } else {
+                    val targetEp = Episode(
+                        episodeId = "${subject.id}_S${targetSeason}_E${targetEpNum}",
+                        episodeNumber = targetEpNum,
+                        seasonNumber = targetSeason,
+                        title = "Episode ${targetEpNum.toString().padStart(2, '0')}"
+                    )
+                    viewModel.selectEpisode(targetEp)
+                }
+            }
+        }
+    }
 
     fun openDownloadSheet(episode: Episode? = null) {
         if (isPreparingDownload) return
@@ -118,7 +181,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(320.dp)
                 ) {
                     val optimalBackdropUrl = androidx.compose.runtime.remember(subject.backdrop, subject.poster) {
                         val sourceUrl = subject.backdrop?.ifBlank { null } ?: subject.poster
@@ -160,18 +223,11 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             )
                     )
 
-                    // Close Button
-                    IconButton(
-                        onClick = { viewModel.selectedSubject = null },
-                        modifier = Modifier
-                            .statusBarsPadding()
-                            .padding(top = 16.dp, start = 16.dp)
-                            .align(Alignment.TopStart)
-                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                            .testTag("detail_close_button")
-                    ) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
+
+
+
+
+
                 }
             }
 
@@ -190,6 +246,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             color = TextPrimary,
                             modifier = Modifier.weight(1f)
                         )
+
                         if (!subject.isTvShow) {
                             IconButton(onClick = {
                                 if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
@@ -275,6 +332,32 @@ fun DetailScreen(viewModel: MovieViewModel) {
                             text = "Audio: $audioDisplay",
                             fontSize = 12.sp,
                             color = TextSecondary
+                        )
+                    }
+
+                    // Play Button with Text
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Button(
+                        onClick = { onPlayClicked() },
+                        colors = ButtonDefaults.buttonColors(containerColor = CinematicRed),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("play_movie_button"),
+                        shape = RoundedCornerShape(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = "Play",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = playButtonText,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = Color.White
                         )
                     }
 
@@ -382,64 +465,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Action buttons
-                    if (!subject.isTvShow && !viewModel.isLoadingEpisodes) {
-                        Button(
-                            onClick = {
-                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
-                                    viewModel.showSupportDialog = true
-                                } else {
-                                    viewModel.selectMovieDirect()
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = CinematicRed),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp)
-                                .testTag("play_movie_button"),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = "Play")
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Stream Movie in High Definition", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        OutlinedButton(
-                            onClick = {
-                                if ((viewModel.isCastle || viewModel.isAniFam) && !viewModel.refreshPremiumUnlockStatus()) {
-                                    viewModel.showSupportDialog = true
-                                } else {
-                                    openDownloadSheet(null)
-                                }
-                            },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = ObsidianCard,
-                                contentColor = Color.White
-                            ),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp)
-                                .testTag("download_movie_button"),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            if (isPreparingDownload) {
-                                CircularProgressIndicator(
-                                    color = Color.White,
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Loading options...", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            } else {
-                                Icon(Icons.Filled.Download, contentDescription = "Download Movie", tint = Color.White)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Download Movie", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            }
-                        }
-                    } else if (!viewModel.isAniFam) {
+                    if (subject.isTvShow && !viewModel.isAniFam) {
                         Text(
                             text = "Seasons",
                             fontSize = 18.sp,
@@ -568,7 +594,7 @@ fun DetailScreen(viewModel: MovieViewModel) {
                                 Icon(
                                     Icons.Filled.Download,
                                     contentDescription = "Download Episode",
-                                    tint = Color.White.copy(alpha = 0.85f),
+                                    tint = TextSecondary,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -582,6 +608,33 @@ fun DetailScreen(viewModel: MovieViewModel) {
             // Bottom space
             item {
                 Spacer(modifier = Modifier.height(40.dp))
+            }
+        }
+
+        // Floating Fixed Close Button
+        Surface(
+            onClick = { viewModel.selectedSubject = null },
+            shape = CircleShape,
+            color = ObsidianCard.copy(alpha = 0.88f),
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, TextPrimary.copy(alpha = 0.15f)),
+            modifier = Modifier
+                .statusBarsPadding()
+                .padding(top = 12.dp, start = 16.dp)
+                .align(Alignment.TopStart)
+                .size(40.dp)
+                .testTag("detail_close_button")
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = TextPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
 

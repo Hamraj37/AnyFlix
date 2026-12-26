@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
 import com.example.data.local.FavoriteEntity
 import com.example.data.local.HistoryEntity
@@ -62,6 +64,7 @@ import com.example.ui.theme.*
 import com.example.ui.components.SupportUnlockDialog
 import com.example.ui.viewmodel.MovieViewModel
 import com.example.ui.viewmodel.ActiveDownload
+import com.example.ui.viewmodel.AppUpdateInfo
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -94,146 +97,12 @@ import kotlin.math.roundToInt
 import com.example.ui.player.*
 
 @Composable
-fun SplashScreen(
-    isReady: Boolean,
-    onFinish: () -> Unit
-) {
-    var startAnimation by remember { mutableStateOf(false) }
-    val alphaAnim by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 600),
-        label = "splash_fade_in"
-    )
-    val scaleAnim by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (startAnimation) 1f else 0.85f,
-        animationSpec = androidx.compose.animation.core.tween(
-            durationMillis = 700,
-            easing = androidx.compose.animation.core.FastOutSlowInEasing
-        ),
-        label = "splash_scale"
-    )
-
-    LaunchedEffect(Unit) {
-        startAnimation = true
-    }
-
-    LaunchedEffect(isReady) {
-        val startTime = System.currentTimeMillis()
-        val minDisplayTimeMs = 7000L // Guaranteed minimum 7-8s display
-        val maxWaitTimeMs = 8500L    // Maximum safety timeout (8.5 seconds)
-
-        while (isActive) {
-            val elapsed = System.currentTimeMillis() - startTime
-            if (isReady && elapsed >= minDisplayTimeMs) {
-                onFinish()
-                break
-            }
-            if (elapsed >= maxWaitTimeMs) {
-                onFinish()
-                break
-            }
-            delay(50L)
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF140204),
-                        ObsidianDark,
-                        Color(0xFF07080D)
-                    )
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .alpha(alphaAnim)
-                .scale(scaleAnim)
-        ) {
-            // Standalone App Logo sitting cleanly on dark background
-            androidx.compose.foundation.Image(
-                painter = painterResource(id = R.drawable.ic_popup_logo),
-                contentDescription = "AnyFlix Logo",
-                modifier = Modifier.size(110.dp)
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Cinematic App Title
-            Text(
-                text = buildAnnotatedString {
-                    append("ANY")
-                    withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
-                        append("FLIX")
-                    }
-                },
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 3.sp,
-                color = TextPrimary
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "Stream Endless Cinema",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Normal,
-                letterSpacing = 1.5.sp,
-                color = TextSecondary
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Smooth sleek loading bar
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = CinematicRed,
-                strokeWidth = 2.dp
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalAnimationApi::class)
-@Composable
 fun MovieBoxApp(viewModel: MovieViewModel) {
-    val trending by viewModel.trendingMovies.collectAsState()
-    val categoryMovies by viewModel.categoryMovies.collectAsState()
-    val isContentReady = remember(trending, categoryMovies, viewModel.isDashboardLoading) {
-        (trending.isNotEmpty() || categoryMovies.isNotEmpty()) && !viewModel.isDashboardLoading
-    }
-
-    var showSplash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
-
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        AnimatedContent(
-            targetState = showSplash,
-            transitionSpec = {
-                fadeIn(animationSpec = tween(400)) with
-                fadeOut(animationSpec = tween(400))
-            },
-            label = "splash_to_main_transition"
-        ) { isSplashVisible ->
-            if (isSplashVisible) {
-                SplashScreen(
-                    isReady = isContentReady,
-                    onFinish = { showSplash = false }
-                )
-            } else {
-                MainContent(viewModel)
-            }
-        }
+        MainContent(viewModel)
     }
 }
 
@@ -397,11 +266,11 @@ fun LockoutScreen(viewModel: MovieViewModel) {
 }
 
 @Composable
-fun TelegramJoinDialog(
-    onDismiss: () -> Unit,
-    telegramUrl: String = "https://t.me/AnyFlixOfficial"
+fun DonationDialog(
+    onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val upiId = "hamraj37@slc"
 
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
@@ -413,16 +282,17 @@ fun TelegramJoinDialog(
     ) {
         Card(
             modifier = Modifier
-                .fillMaxWidth(0.86f)
+                .fillMaxWidth(0.88f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1D22)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            colors = CardDefaults.cardColors(containerColor = ObsidianCard),
+            border = BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.3f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -431,95 +301,93 @@ fun TelegramJoinDialog(
                     painter = painterResource(id = R.drawable.ic_popup_logo),
                     contentDescription = "AnyFlix Logo",
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(76.dp)
+                    modifier = Modifier.size(56.dp)
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Title
                 Text(
                     text = buildAnnotatedString {
-                        append("Join the Any")
-                        withStyle(SpanStyle(color = Color(0xFFFF2A6D))) {
+                        append("Support Any")
+                        withStyle(SpanStyle(color = CinematicRed)) {
                             append("Flix")
                         }
-                        append(" Family")
                     },
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // Subtitle / Description
                 Text(
-                    text = "Be a special member of our Telegram family \u2014 get early access, request titles, and hear about new features first.",
-                    color = Color(0xFFA6A6B0),
-                    fontSize = 13.5.sp,
-                    lineHeight = 19.sp,
+                    text = "AnyFlix is 100% free with zero ads. Scan the UPI QR code below to support server costs and development!",
+                    color = TextSecondary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Action Button: Join Telegram
+                // UPI QR Code Card Image
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.upi_qr),
+                        contentDescription = "UPI QR Code",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(0.85f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Copy UPI ID button
                 Button(
                     onClick = {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(telegramUrl))
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Could not open Telegram: ${e.message}", Toast.LENGTH_SHORT).show()
-                        }
-                        onDismiss()
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        val clip = android.content.ClipData.newPlainText("UPI ID", upiId)
+                        clipboard.setPrimaryClip(clip)
+                        Toast.makeText(context, "UPI ID copied: $upiId", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
-                        .background(
-                            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                                colors = listOf(Color(0xFF7C3AED), Color(0xFFE130CF))
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
+                        .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                    contentPadding = PaddingValues()
+                    colors = ButtonDefaults.buttonColors(containerColor = CinematicRed)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Send,
-                            contentDescription = "Telegram",
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .rotate(-25f)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Join Telegram",
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.ContentCopy,
+                        contentDescription = "Copy UPI ID",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Copy UPI ID ($upiId)",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                // Dismiss: Maybe later
-                TextButton(
-                    onClick = onDismiss
-                ) {
+                TextButton(onClick = onDismiss) {
                     Text(
-                        text = "Maybe later",
-                        color = Color(0xFF92929D),
-                        fontSize = 14.sp,
+                        text = "Maybe Later",
+                        color = TextSecondary,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -540,7 +408,7 @@ fun ForceUpdateFullScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianDark)
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -549,7 +417,7 @@ fun ForceUpdateFullScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Standalone App Logo sitting cleanly on dark background
+            // Standalone App Logo sitting cleanly on dynamic themed background
             Image(
                 painter = painterResource(id = R.drawable.ic_popup_logo),
                 contentDescription = "AnyFlix",
@@ -562,7 +430,7 @@ fun ForceUpdateFullScreen(
                 text = "Update Required to Continue",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
 
@@ -572,27 +440,40 @@ fun ForceUpdateFullScreen(
                 text = "Version ${updateInfo.latestVersionName} is now available",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = CinematicRed
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Card(
-                colors = CardDefaults.cardColors(containerColor = ObsidianCard),
-                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .heightIn(max = 220.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
                     Text(
                         text = "What's New in this update:",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    val cleanedChangelog = updateInfo.changelog
+                        .replace(Regex("(?m)^#+\\s*"), "")
+                        .replace("**", "")
+                        .ifEmpty { "Critical improvements, stream playback fixes, and security updates." }
                     Text(
-                        text = updateInfo.changelog.ifEmpty { "Critical improvements, stream playback fixes, and security updates." },
-                        color = Color(0xFFB0B3B8),
+                        text = cleanedChangelog,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
                     )
@@ -612,36 +493,38 @@ fun ForceUpdateFullScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = CinematicRed,
-                        trackColor = Color(0xFF333338)
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = if (statusText.isNotEmpty()) "Downloading: $statusText" else "Downloading update...",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp
                     )
                 }
             } else {
-                val isReadyToInstall = statusText == "Ready to install"
                 Button(
                     onClick = onUpdateClick,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CinematicRed)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Icon(
-                        imageVector = if (isReadyToInstall) Icons.Filled.DownloadDone else Icons.Filled.Download,
+                        imageVector = Icons.Filled.Download,
                         contentDescription = "Download",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (isReadyToInstall) "Install Now" else "Update Now",
-                        color = Color.White,
+                        text = "Update Now",
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -650,17 +533,13 @@ fun ForceUpdateFullScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 val updateSiteContext = LocalContext.current
+                val releaseUrl = updateInfo.releaseNotesUrl.ifEmpty { "https://github.com/Hamraj37/AnyFlix/releases/latest" }
                 OutlinedButton(
                     onClick = {
                         try {
-                            val targetUri = try {
-                                android.net.Uri.parse(updateInfo.downloadUrl)
-                            } catch (_: Exception) {
-                                android.net.Uri.parse("https://anyflix.pages.dev/")
-                            }
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                targetUri
+                                android.net.Uri.parse(releaseUrl)
                             ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                             updateSiteContext.startActivity(intent)
                         } catch (_: Exception) {}
@@ -669,18 +548,21 @@ fun ForceUpdateFullScreen(
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Language,
                         contentDescription = "Website",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Download from Website",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -694,18 +576,21 @@ fun ForceUpdateFullScreen(
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Filled.DownloadDone,
                         contentDescription = "Offline Downloads",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Watch Offline Downloads",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -739,7 +624,11 @@ fun AppUpdateDialog(
                 .fillMaxWidth(0.86f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
         ) {
             Column(
@@ -748,17 +637,17 @@ fun AppUpdateDialog(
                     .padding(horizontal = 24.dp, vertical = 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // App Logo / Update Icon
+                // Monet Themed Update Badge Icon
                 Box(
                     modifier = Modifier
                         .size(64.dp)
-                        .background(Color(0xFF0EA2DE).copy(alpha = 0.15f), shape = CircleShape),
+                        .background(MaterialTheme.colorScheme.primaryContainer, shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Filled.SystemUpdate,
                         contentDescription = "Update",
-                        tint = Color(0xFF0EA2DE),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(34.dp)
                     )
                 }
@@ -767,7 +656,7 @@ fun AppUpdateDialog(
 
                 Text(
                     text = "New Version Available",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -777,31 +666,51 @@ fun AppUpdateDialog(
 
                 Text(
                     text = "Version ${updateInfo.latestVersionName}",
-                    color = CinematicRed,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
 
                 if (updateInfo.changelog.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
+                    val cleanedChangelog = updateInfo.changelog
+                        .replace(Regex("(?m)^#+\\s*"), "")
+                        .replace("**", "")
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = ObsidianCard),
-                        shape = RoundedCornerShape(10.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = updateInfo.changelog,
-                            color = Color(0xFFB0B3B8),
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            modifier = Modifier.padding(12.dp)
-                        )
+                        Column(
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .heightIn(max = 200.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            Text(
+                                text = "What's New in this Version:",
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = cleanedChangelog,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
+                            )
+                        }
                     }
                 } else {
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = "A new update is available with improvements and fixes.",
-                        color = Color(0xFFB0B3B8),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         lineHeight = 18.sp
@@ -821,36 +730,38 @@ fun AppUpdateDialog(
                                 .fillMaxWidth()
                                 .height(8.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = CinematicRed,
-                            trackColor = Color(0xFF333338)
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = if (statusText.isNotEmpty()) "Downloading: $statusText" else "Downloading update...",
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }
                 } else {
-                    val isReadyToInstall = statusText == "Ready to install"
                     Button(
                         onClick = onUpdateClick,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA2DE))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
                         Icon(
-                            imageVector = if (isReadyToInstall) Icons.Filled.DownloadDone else Icons.Filled.Download,
+                            imageVector = Icons.Filled.Download,
                             contentDescription = "Download",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isReadyToInstall) "Install Now" else "Download & Install",
-                            color = Color.White,
+                            text = "Download & Install",
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -859,17 +770,13 @@ fun AppUpdateDialog(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     val updateSiteContext = LocalContext.current
+                    val releaseUrl = updateInfo.releaseNotesUrl.ifEmpty { "https://github.com/Hamraj37/AnyFlix/releases/latest" }
                     OutlinedButton(
                         onClick = {
                             try {
-                                val targetUri = try {
-                                    android.net.Uri.parse(updateInfo.downloadUrl)
-                                } catch (_: Exception) {
-                                    android.net.Uri.parse("https://anyflix.pages.dev/")
-                                }
                                 val intent = android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,
-                                    targetUri
+                                    android.net.Uri.parse(releaseUrl)
                                 ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
                                 updateSiteContext.startActivity(intent)
                             } catch (_: Exception) {}
@@ -878,28 +785,36 @@ fun AppUpdateDialog(
                             .fillMaxWidth()
                             .height(46.dp),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFF3A3B40))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                        )
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Language,
-                            contentDescription = "Website",
-                            tint = Color(0xFF94A3B8),
+                            contentDescription = "Latest Release",
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Download from Website",
-                            color = Color.White,
+                            text = "View Release on GitHub",
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(onClick = onDismiss) {
+                    TextButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
                         Text(
                             text = "Later",
-                            color = Color(0xFF8E8E93),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -914,16 +829,18 @@ fun AppUpdateDialog(
 @Composable
 fun MainContent(viewModel: MovieViewModel) {
     var activeTab by remember { mutableStateOf("home") } // home, search, watchlist, history, account
+    var watchlistBackTab by rememberSaveable { mutableStateOf("home") }
     val updateInfo = viewModel.availableUpdateInfo
     val isForceUpdateActive = updateInfo?.isForceUpdate == true
     var forceUpdateAllowDownloadsOnly by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val preferencesManager = remember(context) { com.example.data.preferences.PreferencesManager(context) }
     val prefs = remember(context) { context.getSharedPreferences("app_settings_prefs", android.content.Context.MODE_PRIVATE) }
-    val lastShownMillis = remember { prefs.getLong("last_telegram_prompt_timestamp", 0L) }
+    val lastShownMillis = remember { prefs.getLong("last_donation_prompt_timestamp", 0L) }
     val cooldownPeriodMillis = 168L * 60 * 60 * 1000 // 168 hours (7 days)
-    val shouldPromptTelegram = remember { (System.currentTimeMillis() - lastShownMillis) >= cooldownPeriodMillis }
-    var showTelegramDialog by rememberSaveable { mutableStateOf(shouldPromptTelegram) }
+    val shouldPromptDonation = remember { (System.currentTimeMillis() - lastShownMillis) >= cooldownPeriodMillis }
+    var showDonationDialog by rememberSaveable { mutableStateOf(shouldPromptDonation) }
     var lastBackPressTime by remember { mutableStateOf(0L) }
 
     // Back navigation across tabs
@@ -931,7 +848,11 @@ fun MainContent(viewModel: MovieViewModel) {
         activeTab = "settings"
     }
 
-    BackHandler(enabled = activeTab != "home" && activeTab != "manage_categories" && activeTab != "history") {
+    BackHandler(enabled = activeTab == "watchlist") {
+        activeTab = watchlistBackTab
+    }
+
+    BackHandler(enabled = activeTab != "home" && activeTab != "watchlist" && activeTab != "manage_categories" && activeTab != "history") {
         activeTab = "home"
     }
 
@@ -969,128 +890,148 @@ fun MainContent(viewModel: MovieViewModel) {
         if (viewModel.isMusic && activeTab == "settings") {
             BackHandler { activeTab = "home" }
         }
-        Scaffold(
-            bottomBar = {
-                if (!showMusicShell && viewModel.playInfo == null && viewModel.playingDownloadedFile == null && !viewModel.isLiveTvPlaying) {
-                    NavigationBar(
-                        containerColor = ObsidianDark,
-                        tonalElevation = 8.dp
-                    ) {
-                        if (!isForceUpdateActive) {
-                            NavigationBarItem(
-                                selected = activeTab == "home",
-                                onClick = { activeTab = "home" },
-                                icon = { Icon(if (activeTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
-                                label = { Text("Home", fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_home")
-                            )
-                            NavigationBarItem(
-                                selected = activeTab == "search",
-                                onClick = { activeTab = "search" },
-                                icon = { Icon(if (activeTab == "search") Icons.Filled.Search else Icons.Outlined.Search, contentDescription = "Search") },
-                                label = { Text("Search", fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_search")
-                            )
-                            NavigationBarItem(
-                                selected = activeTab == "livetv",
-                                onClick = { activeTab = "livetv" },
-                                icon = { Icon(if (activeTab == "livetv") Icons.Filled.LiveTv else Icons.Outlined.LiveTv, contentDescription = "Live TV") },
-                                label = { Text("Live TV", fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_livetv")
-                            )
-                        }
-
-                        NavigationBarItem(
-                            selected = activeTab == "download",
-                            onClick = { activeTab = "download" },
-                            icon = { Icon(if (activeTab == "download") Icons.Filled.Download else Icons.Outlined.Download, contentDescription = "Download") },
-                            label = { Text("Download", fontSize = 11.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = CinematicRed,
-                                selectedTextColor = CinematicRed,
-                                indicatorColor = ObsidianCard,
-                                unselectedIconColor = TextSecondary,
-                                unselectedTextColor = TextSecondary
-                            ),
-                            modifier = Modifier.testTag("nav_download")
-                        )
-
-                        if (!isForceUpdateActive) {
-                            NavigationBarItem(
-                                selected = activeTab == "settings",
-                                onClick = { activeTab = "settings" },
-                                icon = { Icon(if (activeTab == "settings") Icons.Filled.Settings else Icons.Outlined.Settings, contentDescription = "Settings") },
-                                label = { Text("Settings", fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = CinematicRed,
-                                    selectedTextColor = CinematicRed,
-                                    indicatorColor = ObsidianCard,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                ),
-                                modifier = Modifier.testTag("nav_settings")
-                            )
-                        }
-                    }
-                }
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (showMusicShell) {
+                com.example.ui.music.MusicRootShell(
+                    movieViewModel = viewModel,
+                    onOpenSettings = {}
+                )
+            } else {
+            when (activeTab) {
+                "home" -> HomeScreen(
+                    viewModel,
+                    onNavigateToWatchlist = {
+                        watchlistBackTab = "home"
+                        activeTab = "watchlist"
+                    },
+                    onNavigateToSearch = { activeTab = "search" }
+                )
+                "search" -> SearchScreen(viewModel)
+                "livetv" -> LiveTvScreen(viewModel)
+                "watchlist" -> WatchlistScreen(
+                    viewModel,
+                    onBack = { activeTab = watchlistBackTab }
+                )
+                "download" -> DownloadScreen(viewModel)
+                "settings" -> SettingsScreen(
+                    viewModel, 
+                    onNavigateToHistory = { activeTab = "history" },
+                    onNavigateToWatchlist = {
+                        watchlistBackTab = "settings"
+                        activeTab = "watchlist"
+                    },
+                    onNavigateToManageCategories = { activeTab = "manage_categories" }
+                )
+                "manage_categories" -> ManageCategoriesScreen(
+                    viewModel,
+                    onBack = { activeTab = "settings" }
+                )
+                "history" -> HistoryScreen(
+                    viewModel,
+                    onBack = { activeTab = "settings" }
+                )
             }
-        ) { innerPadding ->
+            }
+        }
+
+        // Floating Navigation Bar (Dock / FAB style)
+        val showNavBar = !showMusicShell &&
+            viewModel.playInfo == null &&
+            viewModel.playingDownloadedFile == null &&
+            !viewModel.isLiveTvPlaying &&
+            viewModel.selectedOttPlatform == null &&
+            (activeTab == "home" || activeTab == "livetv" || activeTab == "download" || activeTab == "settings")
+
+        if (showNavBar) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(if (viewModel.isLiveTvPlaying || showMusicShell) PaddingValues(0.dp) else innerPadding)
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
+                    .navigationBarsPadding(),
+                contentAlignment = Alignment.Center
             ) {
-                if (showMusicShell) {
-                    com.example.ui.music.MusicRootShell(
-                        movieViewModel = viewModel,
-                        onOpenSettings = { activeTab = "settings" }
-                    )
-                } else {
-                when (activeTab) {
-                    "home" -> HomeScreen(viewModel)
-                    "search" -> SearchScreen(viewModel)
-                    "livetv" -> LiveTvScreen(viewModel)
-                    "watchlist" -> WatchlistScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                    "download" -> DownloadScreen(viewModel)
-                    "settings" -> SettingsScreen(
-                        viewModel, 
-                        onNavigateToHistory = { activeTab = "history" },
-                        onNavigateToWatchlist = { activeTab = "watchlist" },
-                        onNavigateToManageCategories = { activeTab = "manage_categories" }
-                    )
-                    "manage_categories" -> ManageCategoriesScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                    "history" -> HistoryScreen(
-                        viewModel,
-                        onBack = { activeTab = "settings" }
-                    )
-                }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp)
+                        .shadow(16.dp, RoundedCornerShape(29.dp)),
+                    shape = RoundedCornerShape(29.dp),
+                    color = ObsidianCard.copy(alpha = 0.95f),
+                    tonalElevation = 12.dp,
+                    border = BorderStroke(1.dp, Color(0xFF2E2E38).copy(alpha = 0.6f))
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val navTabs = remember(isForceUpdateActive) {
+                            if (isForceUpdateActive) {
+                                listOf("download")
+                            } else {
+                                listOf("home", "livetv", "download", "settings")
+                            }
+                        }
+
+                        navTabs.forEach { tab ->
+                            val isSelected = activeTab == tab
+                            val icon = if (isSelected) {
+                                when (tab) {
+                                    "home" -> Icons.Filled.Home
+                                    "livetv" -> Icons.Filled.LiveTv
+                                    "download" -> Icons.Filled.Download
+                                    else -> Icons.Filled.Settings
+                                }
+                            } else {
+                                when (tab) {
+                                    "home" -> Icons.Outlined.Home
+                                    "livetv" -> Icons.Outlined.LiveTv
+                                    "download" -> Icons.Outlined.Download
+                                    else -> Icons.Outlined.Settings
+                                }
+                            }
+                            val label = when (tab) {
+                                "home" -> "Home"
+                                "livetv" -> "Live TV"
+                                "download" -> "Download"
+                                else -> "Settings"
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .testTag("nav_$tab")
+                                    .clickable(
+                                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = { activeTab = tab }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = if (isSelected) CinematicRed.copy(alpha = 0.2f) else Color.Transparent,
+                                    border = if (isSelected) BorderStroke(1.dp, CinematicRed.copy(alpha = 0.4f)) else null
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = label,
+                                            tint = if (isSelected) CinematicRed else TextSecondary,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1178,24 +1119,20 @@ fun MainContent(viewModel: MovieViewModel) {
                         viewModel.downloadAndInstallUpdate(context, updateInfo.downloadUrl)
                     },
                     onDismiss = {
-                        android.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                            .edit()
-                            .putLong("last_update_dismissed_timestamp", System.currentTimeMillis())
-                            .apply()
+                        preferencesManager.lastUpdateDismissedTimestamp = System.currentTimeMillis()
                         viewModel.availableUpdateInfo = null
                     }
                 )
             }
         }
 
-        // Telegram Channel Welcome Popup on App Open (168-hour cooldown)
-        if (showTelegramDialog && viewModel.playInfo == null && updateInfo == null) {
-            TelegramJoinDialog(
+        // Donation Welcome Popup on App Open (168-hour cooldown)
+        if (showDonationDialog && viewModel.playInfo == null && updateInfo == null) {
+            DonationDialog(
                 onDismiss = {
-                    prefs.edit().putLong("last_telegram_prompt_timestamp", System.currentTimeMillis()).apply()
-                    showTelegramDialog = false
-                },
-                telegramUrl = "https://t.me/AnyFlixOfficial"
+                    prefs.edit().putLong("last_donation_prompt_timestamp", System.currentTimeMillis()).apply()
+                    showDonationDialog = false
+                }
             )
         }
     }
@@ -1375,6 +1312,115 @@ fun DashboardShimmerScreen() {
                                 .shimmerEffect()
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun DashboardShimmerScreenPreview() {
+    MyApplicationTheme {
+        DashboardShimmerScreen()
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun DonationDialogPreview() {
+    MyApplicationTheme {
+        DonationDialog(onDismiss = {})
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun AppUpdateDialogPreview() {
+    MyApplicationTheme {
+        AppUpdateDialog(
+            updateInfo = AppUpdateInfo(
+                latestVersionName = "v1.4.2",
+                latestVersionCode = 42,
+                changelog = "- Added live TV streaming support\n- Improved playback stability\n- Performance enhancements",
+                downloadUrl = "https://example.com/download.apk",
+                isForceUpdate = false
+            ),
+            isDownloading = false,
+            progress = 0,
+            statusText = "",
+            onUpdateClick = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF07080D)
+@Composable
+fun NavigationBarPreview() {
+    MyApplicationTheme {
+        var selectedTab by remember { mutableStateOf("home") }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(16.dp, RoundedCornerShape(28.dp)),
+                shape = RoundedCornerShape(28.dp),
+                color = ObsidianCard,
+                tonalElevation = 12.dp,
+                border = BorderStroke(1.dp, Color(0xFF2E2E38).copy(alpha = 0.6f))
+            ) {
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    tonalElevation = 0.dp,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == "home",
+                        onClick = { selectedTab = "home" },
+                        icon = { Icon(if (selectedTab == "home") Icons.Filled.Home else Icons.Outlined.Home, contentDescription = "Home") },
+                        label = { Text("Home", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "livetv",
+                        onClick = { selectedTab = "livetv" },
+                        icon = { Icon(if (selectedTab == "livetv") Icons.Filled.LiveTv else Icons.Outlined.LiveTv, contentDescription = "Live TV") },
+                        label = { Text("Live TV", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "download",
+                        onClick = { selectedTab = "download" },
+                        icon = { Icon(if (selectedTab == "download") Icons.Filled.Download else Icons.Outlined.Download, contentDescription = "Download") },
+                        label = { Text("Download", fontSize = 11.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = CinematicRed,
+                            selectedTextColor = CinematicRed,
+                            indicatorColor = ObsidianDark,
+                            unselectedIconColor = TextSecondary,
+                            unselectedTextColor = TextSecondary
+                        )
+                    )
                 }
             }
         }

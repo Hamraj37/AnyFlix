@@ -347,8 +347,9 @@ private fun OptimizedSectionImage(
     val optimalUrl = remember(url, targetWidth) {
         com.example.util.ImageOptimizer.getOptimalUrl(url, targetWidth)
     }
-    val hueColor = remember(averageHue) {
-        com.example.util.ImageOptimizer.parseAverageHue(averageHue, ObsidianCard)
+    val fallbackCardColor = ObsidianCard
+    val hueColor = remember(averageHue, fallbackCardColor) {
+        com.example.util.ImageOptimizer.parseAverageHue(averageHue, fallbackCardColor)
     }
     val placeholderPainter = remember(blurHash, hueColor) {
         com.example.util.ImageOptimizer.getBlurHashPainter(blurHash, 20, 20) ?: ColorPainter(hueColor)
@@ -462,11 +463,11 @@ fun MovieBoxFilterSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                 }
                 Text(
                     text = "Filter",
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -490,7 +491,7 @@ fun MovieBoxFilterSheet(
                     ) {
                         Text(
                             text = label,
-                            color = if (isSel) Color.White else TextSecondary,
+                            color = if (isSel) TextPrimary else TextSecondary,
                             fontSize = 16.sp,
                             fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
                         )
@@ -499,7 +500,7 @@ fun MovieBoxFilterSheet(
                             modifier = Modifier
                                 .width(32.dp)
                                 .height(3.dp)
-                                .background(if (isSel) Color(0xFF10B981) else Color.Transparent, RoundedCornerShape(2.dp))
+                                .background(if (isSel) CinematicRed else Color.Transparent, RoundedCornerShape(2.dp))
                         )
                     }
                 }
@@ -588,14 +589,14 @@ fun MovieBoxFilterSheet(
             AlertDialog(
                 onDismissRequest = { activeDropdown = null },
                 containerColor = ObsidianCard,
-                title = { Text(title, color = Color.White, fontWeight = FontWeight.Bold) },
+                title = { Text(title, color = TextPrimary, fontWeight = FontWeight.Bold) },
                 text = {
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(opts) { opt ->
                             val isSel = opt == current
                             Text(
                                 text = opt,
-                                color = if (isSel) Color(0xFF10B981) else Color.White,
+                                color = if (isSel) CinematicRed else TextPrimary,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 15.sp,
                                 modifier = Modifier
@@ -629,14 +630,14 @@ private fun FilterDropdownChip(label: String, active: Boolean, onClick: () -> Un
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
             .background(ObsidianCard)
-            .border(1.dp, if (active) Color(0xFF10B981) else Color.White.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
+            .border(1.dp, if (active) CinematicRed else TextSecondary.copy(alpha = 0.2f), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = label, color = TextPrimary, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(modifier = Modifier.width(2.dp))
-        Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -694,11 +695,11 @@ fun MovieBoxCollectionSheet(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                 }
                 Text(
                     text = detail?.title ?: title,
-                    color = Color.White,
+                    color = TextPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
@@ -762,7 +763,7 @@ fun MovieBoxCollectionSheet(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = movie.name,
-                                            color = Color.White,
+                                            color = TextPrimary,
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
@@ -862,12 +863,12 @@ fun MovieBoxStaffSheet(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
                     }
                     Column(modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                         Text(
                             text = profile?.name ?: fallbackName,
-                            color = Color.White,
+                            color = TextPrimary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -891,7 +892,7 @@ fun MovieBoxStaffSheet(
                 if (p != null && p.bio.isNotBlank()) {
                     item {
                         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            Text("Info", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Info", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(p.bio, color = TextSecondary, fontSize = 13.sp, lineHeight = 18.sp)
                         }
@@ -901,7 +902,7 @@ fun MovieBoxStaffSheet(
                 item {
                     Text(
                         text = "Filmography (${filmography.size})",
-                        color = Color.White,
+                        color = TextPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)

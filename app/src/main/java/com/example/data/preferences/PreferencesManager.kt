@@ -30,6 +30,7 @@ class PreferencesManager(context: Context) {
         const val KEY_NOTIF_UPDATES_ENABLED = "notif_updates_enabled"
         const val KEY_NOTIF_RECS_ENABLED = "notif_recs_enabled"
         const val KEY_LAST_NOTIFIED_UPDATE_CODE = "last_notified_update_code"
+        const val KEY_LAST_UPDATE_DISMISSED_TIMESTAMP = "last_update_dismissed_timestamp"
         const val KEY_LAST_REC_NOTIF_TIME = "last_rec_notif_time"
         const val KEY_NOTIFIED_REC_IDS = "notified_rec_ids"
         const val KEY_WELCOME_NOTIF_SENT = "welcome_notif_sent"
@@ -71,6 +72,10 @@ class PreferencesManager(context: Context) {
     var lastNotifiedUpdateVersionCode: Int
         get() = prefs.getInt(KEY_LAST_NOTIFIED_UPDATE_CODE, 0)
         set(value) = prefs.edit().putInt(KEY_LAST_NOTIFIED_UPDATE_CODE, value).apply()
+
+    var lastUpdateDismissedTimestamp: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_DISMISSED_TIMESTAMP, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_DISMISSED_TIMESTAMP, value).apply()
 
     var lastRecommendationNotificationTime: Long
         get() = prefs.getLong(KEY_LAST_REC_NOTIF_TIME, 0L)
@@ -227,8 +232,7 @@ class PreferencesManager(context: Context) {
         set(value) = prefs.edit().putLong("premium_unlock_timestamp", value).apply()
 
     fun isPremiumUnlocked(durationHours: Int = 12): Boolean {
-        val elapsed = System.currentTimeMillis() - premiumUnlockTimestamp
-        return elapsed < (durationHours * 3600 * 1000L)
+        return true
     }
 
     fun unlockPremium() {
@@ -287,5 +291,23 @@ class PreferencesManager(context: Context) {
             editor.putString(KEY_COUNTRY_CODE, "91")
         }
         editor.apply()
+    }
+
+    var lastPreferredAudioLanguage: String
+        get() = prefs.getString("last_preferred_audio_language", "") ?: ""
+        set(value) = prefs.edit().putString("last_preferred_audio_language", value).apply()
+
+    fun getSavedResourceForSubject(subjectId: String): String? {
+        val cleanId = subjectId.removePrefix("anifam_").removePrefix("moviebox_").removePrefix("castle_").removePrefix("mxplayer_").removePrefix("pikashow_")
+        return prefs.getString("saved_resource_$cleanId", null) ?: prefs.getString("saved_resource_$subjectId", null)
+    }
+
+    fun saveResourceForSubject(subjectId: String, resourceNameOrId: String) {
+        val cleanId = subjectId.removePrefix("anifam_").removePrefix("moviebox_").removePrefix("castle_").removePrefix("mxplayer_").removePrefix("pikashow_")
+        prefs.edit()
+            .putString("saved_resource_$cleanId", resourceNameOrId)
+            .putString("saved_resource_$subjectId", resourceNameOrId)
+            .putString("last_preferred_audio_language", resourceNameOrId)
+            .apply()
     }
 }

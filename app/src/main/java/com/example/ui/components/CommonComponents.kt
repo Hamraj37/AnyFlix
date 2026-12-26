@@ -591,4 +591,3 @@ internal fun formatStreamSizeLabel(rawSize: String): String {
         else -> "$bytes B"
     }
 }
-
