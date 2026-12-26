@@ -491,6 +491,9 @@ fun FullscreenQuickActionButton(
 fun GestureIndicatorHud(
     gestureIndicatorType: String?,
     gestureIndicatorValue: Int,
+    gestureSeekTargetMs: Long = 0L,
+    gestureSeekDeltaMs: Long = 0L,
+    videoDurationMs: Long = 0L,
     modifier: Modifier = Modifier
 ) {
     androidx.compose.animation.AnimatedVisibility(
@@ -499,61 +502,95 @@ fun GestureIndicatorHud(
         exit = fadeOut(tween(250)),
         modifier = modifier
     ) {
-        val isVol = gestureIndicatorType == "volume"
-        val isBoost = isVol && gestureIndicatorValue > 100
-        val icon = if (isVol) {
-            if (gestureIndicatorValue == 0) Icons.AutoMirrored.Filled.VolumeMute
-            else Icons.AutoMirrored.Filled.VolumeUp
-        } else {
-            when {
-                gestureIndicatorValue < 30 -> Icons.Filled.BrightnessLow
-                gestureIndicatorValue < 70 -> Icons.Filled.BrightnessMedium
-                else -> Icons.Filled.BrightnessHigh
-            }
-        }
-        val themeColor = if (isBoost) Color(0xFFEF4444) else Color.White
-        val maxRange = if (isVol) 200f else 100f
-        val fillFrac = (gestureIndicatorValue / maxRange).coerceIn(0f, 1f)
-        val valueText = if (isBoost) "$gestureIndicatorValue% (Boost)" else "$gestureIndicatorValue%"
+        if (gestureIndicatorType == "seek") {
+            val isForward = gestureSeekDeltaMs >= 0
+            val icon = if (isForward) Icons.Filled.FastForward else Icons.Filled.FastRewind
+            val deltaSec = Math.abs(gestureSeekDeltaMs / 1000)
+            val deltaText = if (isForward) "+${deltaSec}s" else "-${deltaSec}s"
+            val targetTimeStr = formatTime(gestureSeekTargetMs)
+            val durStr = if (videoDurationMs > 0) formatTime(videoDurationMs) else "--:--"
 
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color.Black.copy(alpha = 0.78f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
-                .padding(horizontal = 14.dp, vertical = 7.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = themeColor,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .width(76.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color.White.copy(alpha = 0.22f))
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(fillFrac)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(themeColor)
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.Black.copy(alpha = 0.82f))
+                    .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (isForward) Color(0xFF38BDF8) else Color(0xFFF87171),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "$deltaText ($targetTimeStr / $durStr)",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = valueText,
-                    color = themeColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            }
+        } else {
+            val isVol = gestureIndicatorType == "volume"
+            val isBoost = isVol && gestureIndicatorValue > 100
+            val icon = if (isVol) {
+                if (gestureIndicatorValue == 0) Icons.AutoMirrored.Filled.VolumeMute
+                else Icons.AutoMirrored.Filled.VolumeUp
+            } else {
+                when {
+                    gestureIndicatorValue < 30 -> Icons.Filled.BrightnessLow
+                    gestureIndicatorValue < 70 -> Icons.Filled.BrightnessMedium
+                    else -> Icons.Filled.BrightnessHigh
+                }
+            }
+            val themeColor = if (isBoost) Color(0xFFEF4444) else Color.White
+            val maxRange = if (isVol) 200f else 100f
+            val fillFrac = (gestureIndicatorValue / maxRange).coerceIn(0f, 1f)
+            val valueText = if (isBoost) "$gestureIndicatorValue% (Boost)" else "$gestureIndicatorValue%"
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.Black.copy(alpha = 0.78f))
+                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = themeColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(76.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(Color.White.copy(alpha = 0.22f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(fillFrac)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(themeColor)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = valueText,
+                        color = themeColor,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
